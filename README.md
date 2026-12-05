@@ -1,6 +1,6 @@
 # Workspace 2.0
 
-[![Discord](https://img.shields.io/badge/Discord-%EC%B0%B8%EC%97%AC%ED%95%98%EA%B8%B0-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/jHMqFSDtq) [![Ko-fi](https://img.shields.io/badge/Ko--fi-%ED%9B%84%EC%9B%90%ED%95%98%EA%B8%B0-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/zip_yogurt)
+[![Discord](https://img.shields.io/badge/Discord-%EC%B0%B8%EC%97%AC%ED%95%98%EA%B8%B0-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/xZ7z6VSS8) [![Ko-fi](https://img.shields.io/badge/Ko--fi-%ED%9B%84%EC%9B%90%ED%95%98%EA%B8%B0-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/zip_yogurt)
 
 **Claude Code에서 서브 세션 · 서브 에이전트를 싸게 굴리고, Claude가 짧고 정확하게 말하게 하는 도구 모음.**
 서브 세션을 만들 때마다 그 일에 맞는 모델로 바꾸고, 이름을 깔끔하게 짓고, 짧은 브리프를 쓰고, 총괄 세션이 쓸데없이 토큰을 먹지 않게 한다. 슬래시 명령 한 줄로 모두 부를 수 있다.

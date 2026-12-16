@@ -132,9 +132,17 @@ The hub's context is re-read on every turn, so the hub is usually the biggest sp
 
 For every session, install `output-styles/workspace-terse.md` as the output style. For one session, `/ws-terse`.
 
+## 9. Plan first on big work
+
+- **Big work** (a new feature, edits across several files, a design): before starting, show what will be built, in what order, and the pass criteria, in 10 lines or fewer. Start only after the user says yes.
+- **Small work** (a typo, a one-spot edit, a question): just do it.
+- Do not ask again if the user already approved a plan or said "just do it". Loops and sub-agents that run on their own take the pass criteria in their brief as the plan.
+
+`/ws-plan <task>` makes the plan on request.
+
 ## Slash commands
 
-`/ws` list · `/ws-spawn` sections 1–4 in one go · `/ws-route` section 1, table only · `/ws-brief` section 4 · `/ws-judge` verdict against the pass criteria · `/ws-audit` section 6 · `/ws-lighten` section 5 · `/ws-handoff` handoff note · `/ws-split` section 7 · `/ws-terse` section 8
+`/ws` list · `/ws-spawn` sections 1–4 in one go · `/ws-route` section 1, table only · `/ws-brief` section 4 · `/ws-judge` verdict against the pass criteria · `/ws-audit` section 6 · `/ws-lighten` section 5 · `/ws-handoff` handoff note · `/ws-split` section 7 · `/ws-terse` section 8 · `/ws-plan` section 9
 
 ## What this skill does not do
 

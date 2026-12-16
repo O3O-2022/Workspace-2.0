@@ -7,6 +7,7 @@ Print exactly this table and nothing else:
 | --- | --- |
 | `/ws-spawn <task>` | Start a sub-session the cheap way: right model, clean name, short brief |
 | `/ws-route <task; task…>` | Show job, model and name for tasks (no session started) |
+| `/ws-plan <task>` | Plan first: what, order, pass criteria in 10 lines, then wait for a yes |
 | `/ws-brief <task>` | Write a short brief with pass criteria only |
 | `/ws-judge <work>` | Final verdict against the pass criteria, not by the author |
 | `/ws-audit` | Put every linked session on the right model, fix unclear names |

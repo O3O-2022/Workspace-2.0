@@ -107,6 +107,7 @@ powershell -ExecutionPolicy Bypass -File Workspace-2.0\install.ps1
 | `/ws` | 명령 목록 |
 | `/ws-spawn <일>` | 서브 세션 시작: 모델, 이름, 브리프를 한 번에 |
 | `/ws-route <일; 일>` | 일의 종류, 모델, 이름만 표로 보기 |
+| `/ws-plan <일>` | 기획 먼저: 만들 것 · 순서 · 통과 기준을 10줄 안으로 보여 주고 허락을 기다림 |
 | `/ws-brief <일>` | 통과 기준이 든 브리프만 쓰기 |
 | `/ws-judge <결과물>` | 만든 쪽이 아닌 세션이 기준대로 판정 |
 | `/ws-audit` | 연결된 세션의 모델과 흐린 이름을 한 번에 정리 |
@@ -191,7 +192,7 @@ python -m unittest discover tests
 - **Long files:** over 3,000 lines, split by role. Plan first, behaviour unchanged, build and the same test right after, files joined only by declarations and calls, no shared file-level globals. `longfiles.py` finds them.
 - **Guard (off by default):** `guard.py --on` adds a hook that refuses a sub-agent or sub-session started without a model and answers with the suggested one. Agent types you wrote yourself are left alone. `--off` removes it. In Windows PowerShell write `$HOME` instead of `~`.
 - **Usage:** `usage.py --days 7` reads Claude Code's local transcripts and shows tokens and list-price cost per model, next to the same tokens on Opus. Nothing leaves your computer.
-- **Commands:** `/ws`, `/ws-spawn`, `/ws-route`, `/ws-brief`, `/ws-judge`, `/ws-audit`, `/ws-lighten`, `/ws-handoff`, `/ws-split`, `/ws-terse`. `/ws-name` and `/ws-idle` are now part of `/ws-audit`.
+- **Commands:** `/ws`, `/ws-spawn`, `/ws-route`, `/ws-brief`, `/ws-plan`, `/ws-judge`, `/ws-audit`, `/ws-lighten`, `/ws-handoff`, `/ws-split`, `/ws-terse`. `/ws-name` and `/ws-idle` are now part of `/ws-audit`.
 - **Workspace Terse** output style: short, exact replies that never drop numbers, paths or negations. It saves output tokens only, so expect a small saving.
 
 Install: `git clone https://github.com/O3O-2022/Workspace-2.0.git`, then `sh Workspace-2.0/install.sh` (or `install.ps1` on Windows). Your existing `models.json` is kept. Change model ids, the job split and the line limit there. `route.py` has no dependencies, understands English and Korean, and matches keywords, so it can be wrong; ambiguous text is marked `unsure`.

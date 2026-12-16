@@ -1,7 +1,6 @@
 ---
 description: Short, exact replies for the rest of this session. Arg on|off.
 argument-hint: [on|off]
-model: claude-haiku-5-5
 ---
 Argument: $ARGUMENTS (empty = on).
 

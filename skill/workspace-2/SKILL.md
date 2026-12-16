@@ -1,41 +1,49 @@
 ---
 name: workspace-2
-description: Workspace 2.0 — run sub-sessions and sub-agents cheaply. Use whenever you are about to start a sub-session (start_session), spawn a sub-agent (Agent tool), hand off a task, or when the user complains about token usage, weekly/5-hour limits, messy session names, or asks to "put each session on the right model". Picks the cheapest model that can do the job, gives the session a clean name, writes a short brief, and keeps the hub from re-reading what it does not need.
+description: Workspace 2.0 — run sub-sessions and sub-agents cheaply. Use whenever you are about to start a sub-session (start_session), spawn a sub-agent (Agent tool), hand off a task, split a code file of a few thousand lines, or when the user complains about token usage, weekly/5-hour limits, messy session names, or asks to "put each session on the right model". Picks the model by job (plan and judge / code and test / simple repetition), gives the session a clean name, writes a short brief with pass criteria, and keeps the hub light.
 ---
 
 # Workspace 2.0
 
-Sub-sessions make work faster, but every new session starts on **the same model as its parent**. A hub running on the top model spawns ten workers on the top model, and most of them only upload files, run tests or rename strings. That is where the tokens go.
+Every new session starts on **the same model as its parent**. A hub on the top model spawns ten workers on the top model, and most of them only upload files, run tests or rename strings. That is where the tokens go.
 
-This skill does five things every time a sub-session or sub-agent is created, and one audit on demand.
+## 1. Split models by job
 
-## 1. Pick the model by the job, not by the parent
+| Job | What it covers | Tier | Default model |
+| --- | --- | --- | --- |
+| `plan` | planning, finding a root cause, writing the work brief | `deep` | Opus 5.5 |
+| `judge` | final verdict on pictures, video and results; code review before commit | `deep` | Opus 5.5 |
+| `code` | writing and changing code | `standard` | Sonnet 5.5 |
+| `hard-code` | a bug that mixes multiplayer replication, physics and AI decisions (two or more of them at once) | `deep` | Opus 5.5 |
+| `test` | writing and running tests, checking numbers | `standard` | Sonnet 5.5 |
+| `routine` | translation, uploads, form filling, exports | `standard` | Sonnet 5.5 |
+| `repeat` | collecting logs, tidying files, status questions, one lookup | `light` | Haiku 5.5 |
 
-Classify the task first. When unsure, run the helper:
+When unsure, run the helper:
 
 ```bash
-python scripts/route.py "fix the MLRS truck rolling over on hills and verify in a 20-min match"
-# → {"tier": "deep", "model": "<your deep model id>", "name": "[Bug] MLRS truck rolling over on hills", ...}
+python scripts/route.py "fix the date format in the report"
+# → {"job": "code", "tier": "standard", "model": "claude-sonnet-5-5", "name": "[Bug] Fix the date format in the report", ...}
 ```
 
-| Tier | Use for | Typical model |
-| --- | --- | --- |
-| `light` | status questions, side chat, reading a log, listing files, one lookup | Haiku |
-| `standard` | mechanical edits, renames, translation passes, running tests or scripts, uploads, form filling, re-shooting with known settings | Sonnet |
-| `deep` | debugging with unknown cause, design, creative judgment (picking shots, reviewing visuals), refactors across files | Opus |
-| `frontier` | the single hardest problem in flight: multi-system bugs, architecture decisions, anything that failed twice on `deep` | top model (Fable / Mythos class) |
+It matches keywords, so it can be wrong. If its `reason` does not fit the task, go by the table.
 
 Rules:
-- **At most one `frontier` session at a time.** Top models often have their own weekly limit line.
-- **Idle sessions go down a tier.** A finished session waiting for a possible follow-up does not need `deep`.
-- **Escalate on failure, not on fear.** Start at the lowest tier that plausibly works; move up one tier when the same failure repeats twice.
-- Sub-agents (Agent tool): pass `model` explicitly. Read-only searches are `light` or `standard`.
+- **Pass criteria come first.** The planner writes them into the brief before any code: numbers, a test, a file. Not "looks better".
+- **The author does not judge.** Whoever wrote the code reports measurements; another session (`judge`) gives the final verdict against the criteria. `/ws-judge` does this.
+- **Cause unknown → plan first.** Find the cause on `deep`, then hand the fix to `standard`.
+- **Escalate on failure, not on fear.** Failed twice on the same problem → one tier up (`route.py --fails 2 "<task>"`). Coding goes from Sonnet to Opus this way.
+- **`frontier` is opt-in.** Only for something that failed twice on `deep`, one session at a time, and tell the user first.
+- **Idle sessions go down a tier**, but only after a long pause (see section 2).
+- Sub-agents (Agent tool): pass `model` explicitly.
 
-Model ids come from the app's model picker. Put yours in `scripts/models.json` once; `route.py` reads it.
+**Other models or another split:** edit `scripts/models.json`. The tier lines hold the model ids from your app's model picker; `jobs` says which tier does which job. `route.py` reads both.
 
-## 2. Switch the model right after starting
+## 2. Switch the model at the start, not in the middle
 
-`start_session` has no model argument in some hosts. Immediately after it returns, call `set_session_model` with the chosen id.
+If `start_session` takes a `model`, pass it. If not, call `set_session_model` right after it returns.
+
+**Do not switch a session that is mid-work.** The prompt cache belongs to one model, so after a switch the whole conversation is read again at full price. Good moments: right after the start, or after a long pause when the cache has expired anyway.
 
 **Known quirk:** in auto permission mode a hook may rewrite the call (it adds a `session` label) and the classifier then asks you to re-issue it. Re-send the call **once, with exactly the input the error quotes**, and nothing else in that response. If it is refused again, tell the user which session to switch by hand.
 
@@ -43,87 +51,78 @@ You cannot switch your own session. Tell the user to pick the model in the app's
 
 ## 3. Name it so the sidebar reads like a task list
 
-Format: `[Category] verb + object — scope`, under ~45 characters, in the user's language.
+Format: `[Category] verb + object — scope`, at most 45 characters, in the user's language.
 
-| Category | When |
-| --- | --- |
-| `[Bug]` | something is broken |
-| `[Feature]` | new behaviour |
-| `[Test]` | measuring, verifying, QA |
-| `[Content]` | models, sound, text, images |
-| `[Store]` | store page, trailer, release |
-| `[Research]` | read-only investigation |
-| `[Ops]` | builds, CI, packaging, housekeeping |
+`[Bug]` broken · `[Feature]` new behaviour · `[Test]` measuring, QA · `[Content]` sound, text, images · `[Store]` store page, trailer, release · `[Research]` read-only investigation · `[Ops]` builds, CI, housekeeping
 
-Bad: `session-15`, `Fix stuff`, `Continue the previous work about the thing`. Good: `[Bug] Night glow on missiles — sky lighting`.
+Bad: `session-15`, `Fix stuff`. Good: `[Bug] Login button stays grey — mobile`.
 
-`route.py` proposes a name; edit it if it reads badly. Rename an existing session with `set_session_title`.
+`route.py` proposes a name; edit it if it reads badly. Rename with `set_session_title`.
 
 ## 4. Brief short, report once
 
-The brief is the only context a fresh session has, and every word is re-read on every turn. Template:
+The brief is the only context a fresh session has, and every word is re-read on every turn.
 
 ```
 Goal: <one sentence>
 Already known: <facts that save it a search; nothing it can grep in seconds>
 Look at: <2-5 files or docs>
-Done when: <a number, a test, a file — something checkable>
+Pass criteria: <numbers, a test, a file — written by the planner, before the work>
+Judged by: <another session on the judge model, not the author>
 Rules: <only the ones it would otherwise break>
-Report: once, at the end, 3 lines max, in <language>.
+Report: once, at the end: Result / Changed / Not done / Next, in <language>.
 Do not end your turn while waiting on a build or a long run — keep going until done.
 ```
 
+Leave out `Judged by` when nothing needs a verdict (collecting logs, uploads).
 Never write "read the whole CLAUDE.md" (it is already loaded). Never paste file contents the session can read itself.
 
-**Why "do not end your turn while waiting":** a session that ends its turn to "wait for a notification" is idle; nothing wakes it, and the hub burns tokens nudging it.
+**Why "do not end your turn while waiting":** in hosts that do not wake a session, ending the turn leaves it idle, and the hub burns tokens nudging it.
 
 ## 5. Keep the hub light
 
 The hub's context is re-read on every turn, so the hub is usually the biggest spender.
 
-- Do not relay every child note to the user. Relay only decisions and finished results.
-- Do not re-wake finished workers for new work. Give new work to a new, small session.
-- Use `get_session` / `list_events` with a small `limit` instead of reading full transcripts.
+- Relay only decisions and finished results to the user, not every child note.
+- Give new work to a new, small session. Send a follow-up to the old one only if it needs what that session knows.
+- Use `get_session` / `list_events` with a small `limit` instead of full transcripts.
 - When the hub's context passes ~200k tokens, ask the user to run `/compact`.
 - Check `get_usage` before fanning out. If the 5-hour window is above ~60%, run two or three sessions, not six.
-- Archive sessions that are done and will not be resumed.
+- Offer to archive sessions that are done and will not be resumed.
 
 ## 6. Audit on demand ("put every session on the right model")
 
 1. `list_sessions` with `linked: true`.
 2. For each session, read its title and the last few events (`limit` 3-6).
-3. Classify with the table above (idle → one tier lower).
-4. Show the user a table: session · new model · one-line reason. Then apply with `set_session_model` (see the quirk in step 2).
-5. Rename sessions with unclear names (`session-15` → a real task name).
+3. Classify with the table in section 1. Idle for a long time → one tier lower. Mid-work → leave the model alone. Unclear name (`session-15`) → propose a real one.
+4. Show the user a table: session · new model · new name · one-line reason. Then apply.
 
-## 7. Talk short, stay exact
+## 7. Split code files that reach a few thousand lines
 
-Output tokens cost the most per token, and every long reply is re-read on later turns. Hub and children both follow:
+**Threshold: 3,000 lines** (`split_lines` in `models.json`). Find them with `python scripts/longfiles.py <project>`.
+
+- **Plan first.** List `role/topic → new file` and what stays; get a yes. The plan is a `plan` job, the move is a `code` job.
+- **Behaviour unchanged.** Only move code. No fixes, renames or clean-ups in the same step.
+- **Build and run the same test right after** each move, and compare with the result from before it. If it differs, fix or undo the move.
+- **Connect only through declarations and function calls** (headers, imports, public functions). No shared file-level globals: pass the value, or keep it behind a function in the one file that owns it.
+- A new feature starts in its own file, so the old one does not grow.
+- Under the threshold, leave the file alone unless the user asks.
+
+`/ws-split <file>` runs this step by step.
+
+## 8. Talk short, stay exact
 
 - Cut filler, restating, narrating next steps, repeating tool output, options you won't take.
 - Never cut numbers, paths, names, commands, error text, risks, or "not / only if / except".
-- Plain whole sentences — a summary, not a riddle. If two readings are possible, reword.
-- End-of-task report, same order every time:
-  `Result / Changed / Not done / Next`
+- Plain whole sentences. If two readings are possible, reword.
+- End-of-task report, same order every time: `Result / Changed / Not done / Next`.
 - Be longer only when short would cause a wrong action.
 
-For every session by default, install `output-styles/workspace-terse.md` as the output style. For one session, `/ws-terse`.
+For every session, install `output-styles/workspace-terse.md` as the output style. For one session, `/ws-terse`.
 
 ## Slash commands
 
-| Command | Section |
-| --- | --- |
-| `/ws` | list of commands |
-| `/ws-spawn <task>` | 1–4 in one go |
-| `/ws-route <task; task>` | 1, table only |
-| `/ws-brief <task>` | 4 |
-| `/ws-audit` | 6 |
-| `/ws-name` | 3, for linked sessions |
-| `/ws-idle` | 1, idle rule |
-| `/ws-lighten` | 5 |
-| `/ws-handoff` | handoff note |
-| `/ws-split <file>` | split a long file by topic |
-| `/ws-terse [on\|off]` | 7 |
+`/ws` list · `/ws-spawn` sections 1–4 in one go · `/ws-route` section 1, table only · `/ws-brief` section 4 · `/ws-judge` verdict against the pass criteria · `/ws-audit` section 6 · `/ws-lighten` section 5 · `/ws-handoff` handoff note · `/ws-split` section 7 · `/ws-terse` section 8
 
 ## What this skill does not do
 

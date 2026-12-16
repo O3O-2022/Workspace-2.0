@@ -1,12 +1,9 @@
 ---
-description: Write a short sub-session brief only (goal, known, files, done, one report).
+description: Write a short sub-session brief only (goal, known, files, pass criteria, judge, one report).
 argument-hint: <task>
-model: claude-sonnet-5-5
 ---
 Use the `workspace-2` skill, section 4. Write a brief for: $ARGUMENTS
 
-Max 9 lines, template order. Only facts from this conversation or that you can check in seconds; mark guesses as guesses. End with:
-"Report once at the end: Result / Changed / Not done / Next."
-"Do not end your turn while waiting on a build or long run — keep going until done."
+Template order, max 9 lines. Only facts from this conversation or that you can check in seconds; mark guesses as guesses. Pass criteria must be checkable: a number, a test, a file. If you do not know the number, say which one the user has to decide.
 
 Output the brief in a code block, nothing else.

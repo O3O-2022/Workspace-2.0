@@ -1,7 +1,6 @@
 ---
-description: Show tier, model and clean name for one or more tasks. Starts nothing.
+description: Show job, tier, model and clean name for one or more tasks. Starts nothing.
 argument-hint: <task; another task>
-model: claude-haiku-5-5
 ---
 Split on `;`: $ARGUMENTS
 

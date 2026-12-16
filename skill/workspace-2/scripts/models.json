@@ -1,7 +1,17 @@
 {
-  "_comment": "Map each tier to a model id from your app's model picker.",
+  "_comment": "Tier -> model id from your app's model picker. jobs: job -> tier. Anything you leave out uses the built-in default.",
   "light": "claude-haiku-5-5",
   "standard": "claude-sonnet-5-5",
   "deep": "claude-opus-5-5",
-  "frontier": "claude-fable-5-2"
+  "frontier": "claude-fable-5-2",
+  "jobs": {
+    "plan": "deep",
+    "judge": "deep",
+    "hard-code": "deep",
+    "code": "standard",
+    "test": "standard",
+    "routine": "standard",
+    "repeat": "light"
+  },
+  "split_lines": 3000
 }

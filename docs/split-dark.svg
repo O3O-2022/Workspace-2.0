@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 382" width="840" height="382" role="img" aria-labelledby="t d">
+<title id="t">긴 파일 나누기</title>
+<desc id="d">4,400줄짜리 예시 파일을 역할별 파일 네 개로 나누고 헤더로만 잇는다</desc>
+<style>
+text{font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#eef1f6}
+.h{font-size:21px;font-weight:700} .b{font-size:16px} .s{font-size:15px;fill:#a5aebd} .m{font-family:Consolas,Menlo,'DejaVu Sans Mono',monospace;font-size:15px}
+.mid{text-anchor:middle}
+@keyframes wire{0%,42%{opacity:0}52%,100%{opacity:1}}.wire{animation:wire 10s infinite}
+@keyframes done{0%,60%{opacity:0}66%,100%{opacity:1}}.done{animation:done 10s infinite}
+@keyframes f0{0%,6%{opacity:0;transform:translate(-266px,60.4px)}8%{opacity:1;transform:translate(-266px,60.4px)}18%,100%{opacity:1;transform:none}}.f0{animation:f0 10s ease-in-out infinite}
+@keyframes f1{0%,13%{opacity:0;transform:translate(-266px,49.3px)}15%{opacity:1;transform:translate(-266px,49.3px)}25%,100%{opacity:1;transform:none}}.f1{animation:f1 10s ease-in-out infinite}
+@keyframes f2{0%,20%{opacity:0;transform:translate(-266px,34.0px)}22%{opacity:1;transform:translate(-266px,34.0px)}32%,100%{opacity:1;transform:none}}.f2{animation:f2 10s ease-in-out infinite}
+@keyframes f3{0%,27%{opacity:0;transform:translate(-266px,6.1px)}29%{opacity:1;transform:translate(-266px,6.1px)}39%,100%{opacity:1;transform:none}}.f3{animation:f3 10s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important} .move{display:none}}
+</style>
+<rect x="1" y="1" width="838" height="380" rx="18" fill="#12161d" stroke="#2c333f" stroke-width="1.5"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6d7788"/></marker><marker id="bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8a80"/></marker><marker id="up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff9d66"/></marker></defs>
+<text x="28" y="42" class="h" >긴 파일은 역할별로 나눈다</text>
+<text x="812" y="42" class="s" text-anchor="end">파일 이름과 줄 수는 예시</text>
+<rect x="28" y="70" width="200" height="260" rx="12" fill="#1a2029" stroke="#6d7788" stroke-width="1.5" />
+<text x="128" y="98" class="m mid" style="font-weight:700">Shop.cpp</text>
+<text x="128" y="120" class="s mid" >4,400줄</text>
+<rect x="38" y="132.0" width="180" height="46.7" rx="6" fill="#33211a" stroke="#ff9d66" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="128" y="161.4" class="s mid" style="fill:#ff9d66">장바구니</text>
+<path class="wire" d="M556 97C600 97 590 200 634 200" fill="none" stroke="#6d7788" stroke-width="2"/>
+<g class="f0"><rect x="294" y="70" width="262" height="54" rx="10" fill="#1a2029" stroke="#ff9d66" stroke-width="1.5" /><text x="314" y="103" class="m" >Shop_Cart.cpp</text><text x="544" y="103" class="s" text-anchor="end">1,200줄</text></g>
+<rect x="38" y="182.7" width="180" height="55.2" rx="6" fill="#15302f" stroke="#5fd6c9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="128" y="216.3" class="s mid" style="fill:#5fd6c9">결제</text>
+<path class="wire" d="M556 163C600 163 590 200 634 200" fill="none" stroke="#6d7788" stroke-width="2"/>
+<g class="f1"><rect x="294" y="136" width="262" height="54" rx="10" fill="#1a2029" stroke="#5fd6c9" stroke-width="1.5" /><text x="314" y="169" class="m" >Shop_Payment.cpp</text><text x="544" y="169" class="s" text-anchor="end">1,400줄</text></g>
+<rect x="38" y="241.9" width="180" height="38.3" rx="6" fill="#1e2744" stroke="#9db2ff" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="128" y="267.0" class="s mid" style="fill:#9db2ff">검색</text>
+<path class="wire" d="M556 229C600 229 590 200 634 200" fill="none" stroke="#6d7788" stroke-width="2"/>
+<g class="f2"><rect x="294" y="202" width="262" height="54" rx="10" fill="#1a2029" stroke="#9db2ff" stroke-width="1.5" /><text x="314" y="235" class="m" >Shop_Search.cpp</text><text x="544" y="235" class="s" text-anchor="end">1,000줄</text></g>
+<rect x="38" y="284.2" width="180" height="29.8" rx="6" fill="#1a2029" stroke="#79d897" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="128" y="305.1" class="s mid" style="fill:#79d897">후기</text>
+<path class="wire" d="M556 295C600 295 590 200 634 200" fill="none" stroke="#6d7788" stroke-width="2"/>
+<g class="f3"><rect x="294" y="268" width="262" height="54" rx="10" fill="#1a2029" stroke="#79d897" stroke-width="1.5" /><text x="314" y="301" class="m" >Shop_Review.cpp</text><text x="544" y="301" class="s" text-anchor="end">800줄</text></g>
+<g class="wire"><rect x="634" y="160" width="178" height="80" rx="12" fill="#1a2029" stroke="#eef1f6" stroke-width="1.5" /><text x="723" y="193" class="m mid" style="font-weight:700">Shop.h</text><text x="723" y="218" class="s mid" >선언과 호출로만</text></g>
+<g class="done"><text x="723" y="284" class="b mid" style="fill:#79d897;font-weight:700">✓ 빌드</text><text x="723" y="310" class="b mid" style="fill:#79d897;font-weight:700">✓ 같은 시험, 같은 결과</text></g>
+<text x="28" y="360" class="s" >3,000줄을 넘으면 계획부터 세우고, 동작은 그대로 둔 채 옮긴다. 전역 변수는 나눠 쓰지 않는다</text>
+</svg>

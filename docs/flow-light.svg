@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="t d">
+<title id="t">작업 흐름</title>
+<desc id="d">계획, 코딩, 시험, 판정 순서로 가고 기준에 못 미치면 코딩으로 되돌아간다</desc>
+<style>
+text{font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#1d2430}
+.h{font-size:21px;font-weight:700} .b{font-size:16px} .s{font-size:15px;fill:#5a6372} .m{font-family:Consolas,Menlo,'DejaVu Sans Mono',monospace;font-size:15px}
+.mid{text-anchor:middle}
+@keyframes pop{0%,90%,100%{transform:scale(1)}94%{transform:scale(1.16)}}.end{transform-box:fill-box;transform-origin:center;animation:pop 14s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important} .move{display:none}}
+</style>
+<rect x="1" y="1" width="838" height="298" rx="18" fill="#fbfaf7" stroke="#dcd8ce" stroke-width="1.5"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b93a1"/></marker><marker id="bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b4480f"/></marker></defs>
+<text x="28" y="42" class="h" >맡긴 일 하나가 지나가는 길</text>
+<rect x="28" y="78" width="150" height="116" rx="14" fill="#fdeee2" stroke="#b4480f" stroke-width="1.5" class="n n0"/>
+<text x="103.0" y="114" class="h mid" >계획</text>
+<text x="103.0" y="140" class="s mid" >통과 기준 먼저</text>
+<rect x="65.0" y="155" width="76" height="26" rx="13" fill="#b4480f"/>
+<text x="103.0" y="173" class="b mid" style="font-size:14px;font-weight:700;fill:#ffffff">Opus</text>
+<path d="M183 136.0H209" stroke="#8b93a1" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<rect x="214" y="78" width="150" height="116" rx="14" fill="#e0f3f0" stroke="#0b6e69" stroke-width="1.5" class="n n1"/>
+<text x="289.0" y="114" class="h mid" >코딩</text>
+<text x="289.0" y="140" class="s mid" >브리프대로 구현</text>
+<rect x="251.0" y="155" width="76" height="26" rx="13" fill="#0b6e69"/>
+<text x="289.0" y="173" class="b mid" style="font-size:14px;font-weight:700;fill:#ffffff">Sonnet</text>
+<path d="M369 136.0H395" stroke="#8b93a1" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<rect x="400" y="78" width="150" height="116" rx="14" fill="#e0f3f0" stroke="#0b6e69" stroke-width="1.5" class="n n2"/>
+<text x="475.0" y="114" class="h mid" >시험</text>
+<text x="475.0" y="140" class="s mid" >수치 재서 보고</text>
+<rect x="437.0" y="155" width="76" height="26" rx="13" fill="#0b6e69"/>
+<text x="475.0" y="173" class="b mid" style="font-size:14px;font-weight:700;fill:#ffffff">Sonnet</text>
+<path d="M555 136.0H581" stroke="#8b93a1" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<rect x="586" y="78" width="150" height="116" rx="14" fill="#fdeee2" stroke="#b4480f" stroke-width="1.5" class="n n3"/>
+<text x="661.0" y="114" class="h mid" >판정</text>
+<text x="661.0" y="140" class="s mid" >안 만든 세션이</text>
+<rect x="623.0" y="155" width="76" height="26" rx="13" fill="#b4480f"/>
+<text x="661.0" y="173" class="b mid" style="font-size:14px;font-weight:700;fill:#ffffff">Opus</text>
+<path d="M741 136.0H767" stroke="#8b93a1" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<circle class="end" cx="796" cy="136.0" r="24" fill="#1f7a3d"/>
+<path d="M786 136.0l7 8 13-15" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="796" y="182.0" class="s mid" style="fill:#1f7a3d;font-weight:700">통과</text>
+<path d="M661.0 199V226Q661.0 238 649.0 238H301.0Q289.0 238 289.0 226V201" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#bad)"/>
+<text x="475.0" y="226" class="s mid" style="fill:#b3261e">기준 미달이면 되돌리기</text>
+<text x="475.0" y="265" class="b mid" >같은 문제로 두 번 실패하면 코딩도 Opus가 맡는다</text>
+<g class="move"><g><rect x="-15" y="-19" width="30" height="38" rx="5" fill="#ffffff" stroke="#1d2430" stroke-width="2"/><path d="M-8 -9H8M-8 -1H8M-8 7H3" stroke="#5a6372" stroke-width="2.5" stroke-linecap="round"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyTimes="0.000;0.060;0.120;0.170;0.230;0.280;0.340;0.420;0.560;0.620;0.680;0.730;0.790;0.860;0.920;1.000" keyPoints="0.0000;0.0000;0.1025;0.1025;0.2050;0.2050;0.3074;0.3074;0.6975;0.6975;0.8000;0.8000;0.9025;0.9025;1.0000;1.0000" path="M103.0 70H661.0V238H289.0V70H661.0H796V112.0"/></g></g>
+</svg>

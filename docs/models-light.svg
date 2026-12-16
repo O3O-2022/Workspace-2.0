@@ -1,38 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 406" width="840" height="406" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 366" width="840" height="366" role="img" aria-labelledby="t d">
 <title id="t">모델 나누기</title>
 <desc id="d">계획과 판정은 Opus, 코딩과 시험은 Sonnet, 단순 반복은 Haiku</desc>
 <style>
-text{font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#1d2430}
-.h{font-size:21px;font-weight:700} .b{font-size:16px} .s{font-size:15px;fill:#5a6372} .m{font-family:Consolas,Menlo,'DejaVu Sans Mono',monospace;font-size:15px}
-.mid{text-anchor:middle}
-@keyframes drop{0%{opacity:0;transform:translateY(-22px)}5%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}.chip{animation:drop 12s ease-out infinite backwards}@keyframes lift{0%,100%{transform:translateY(4px)}50%{transform:translateY(-3px)}}.up{animation:lift 1.8s ease-in-out infinite}
+text{font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#1f2328;font-size:16px}
+.h{font-size:20px;font-weight:700} .s{fill:#59636e} .m{font-family:Consolas,Menlo,'DejaVu Sans Mono',monospace} .w{font-weight:700}
+.mid{text-anchor:middle} .halo{transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes m0{0%{opacity:0;transform:scale(1)}1.0%{opacity:0;transform:scale(1)}2.0%{opacity:.38;transform:scale(1.05)}14.0%{opacity:0;transform:scale(2.1)}37.0%{opacity:0;transform:scale(1)}38.0%{opacity:.38;transform:scale(1.05)}50.0%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(1)}}.m0{animation:m0 7.2s cubic-bezier(.2,.7,.3,1) infinite}
+@keyframes m1{0%{opacity:0;transform:scale(1)}21.0%{opacity:0;transform:scale(1)}22.0%{opacity:.38;transform:scale(1.05)}34.0%{opacity:0;transform:scale(2.1)}69.0%{opacity:0;transform:scale(1)}70.0%{opacity:.38;transform:scale(1.05)}82.0%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(1)}}.m1{animation:m1 7.2s cubic-bezier(.2,.7,.3,1) infinite}
+@keyframes m2{0%{opacity:0;transform:scale(1)}53.0%{opacity:0;transform:scale(1)}54.0%{opacity:.38;transform:scale(1.05)}66.0%{opacity:0;transform:scale(2.1)}85.0%{opacity:0;transform:scale(1)}86.0%{opacity:.38;transform:scale(1.05)}98.0%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(1)}}.m2{animation:m2 7.2s cubic-bezier(.2,.7,.3,1) infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important} .move{display:none}}
 </style>
-<rect x="1" y="1" width="838" height="404" rx="18" fill="#fbfaf7" stroke="#dcd8ce" stroke-width="1.5"/>
-<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b93a1"/></marker><marker id="bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker><marker id="up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b4480f"/></marker></defs>
-<text x="28" y="42" class="h" >일의 종류가 모델을 정한다</text>
-<rect x="28" y="66" width="784" height="76" rx="14" fill="#fdeee2" stroke="#b4480f" stroke-width="1.5" />
-<text x="54" y="99" class="h" style="fill:#b4480f">Opus 5.5</text>
-<text x="54" y="124" class="s" >생각하고 판정하기</text>
-<g class="chip" style="animation-delay:0.00s"><rect x="236" y="86" width="62" height="36" rx="18" fill="#ffffff" stroke="#b4480f" stroke-width="1.5" /><text x="267.0" y="110" class="b mid" >계획</text></g>
-<g class="chip" style="animation-delay:0.22s"><rect x="310" y="86" width="94" height="36" rx="18" fill="#ffffff" stroke="#b4480f" stroke-width="1.5" /><text x="357.0" y="110" class="b mid" >원인 찾기</text></g>
-<g class="chip" style="animation-delay:0.44s"><rect x="416" y="86" width="76" height="36" rx="18" fill="#ffffff" stroke="#b4480f" stroke-width="1.5" /><text x="454.0" y="110" class="b mid" >브리프</text></g>
-<g class="chip" style="animation-delay:0.66s"><rect x="504" y="86" width="132" height="36" rx="18" fill="#ffffff" stroke="#b4480f" stroke-width="1.5" /><text x="570.0" y="110" class="b mid" >그림·영상 판정</text></g>
-<g class="chip" style="animation-delay:0.88s"><rect x="648" y="86" width="94" height="36" rx="18" fill="#ffffff" stroke="#b4480f" stroke-width="1.5" /><text x="695.0" y="110" class="b mid" >코드 리뷰</text></g>
-<rect x="28" y="168" width="784" height="76" rx="14" fill="#e0f3f0" stroke="#0b6e69" stroke-width="1.5" />
-<text x="54" y="201" class="h" style="fill:#0b6e69">Sonnet 5.5</text>
-<text x="54" y="226" class="s" >만들고 재기</text>
-<g class="chip" style="animation-delay:1.10s"><rect x="236" y="188" width="62" height="36" rx="18" fill="#ffffff" stroke="#0b6e69" stroke-width="1.5" /><text x="267.0" y="212" class="b mid" >코딩</text></g>
-<g class="chip" style="animation-delay:1.32s"><rect x="310" y="188" width="62" height="36" rx="18" fill="#ffffff" stroke="#0b6e69" stroke-width="1.5" /><text x="341.0" y="212" class="b mid" >시험</text></g>
-<g class="chip" style="animation-delay:1.54s"><rect x="384" y="188" width="94" height="36" rx="18" fill="#ffffff" stroke="#0b6e69" stroke-width="1.5" /><text x="431.0" y="212" class="b mid" >수치 확인</text></g>
-<g class="chip" style="animation-delay:1.76s"><rect x="490" y="188" width="62" height="36" rx="18" fill="#ffffff" stroke="#0b6e69" stroke-width="1.5" /><text x="521.0" y="212" class="b mid" >번역</text></g>
-<g class="chip" style="animation-delay:1.98s"><rect x="564" y="188" width="76" height="36" rx="18" fill="#ffffff" stroke="#0b6e69" stroke-width="1.5" /><text x="602.0" y="212" class="b mid" >업로드</text></g>
-<rect x="28" y="270" width="784" height="76" rx="14" fill="#e8ecfb" stroke="#3550b8" stroke-width="1.5" />
-<text x="54" y="303" class="h" style="fill:#3550b8">Haiku 5.5</text>
-<text x="54" y="328" class="s" >단순 반복</text>
-<g class="chip" style="animation-delay:2.20s"><rect x="236" y="290" width="110" height="36" rx="18" fill="#ffffff" stroke="#3550b8" stroke-width="1.5" /><text x="291.0" y="314" class="b mid" >로그 모으기</text></g>
-<g class="chip" style="animation-delay:2.42s"><rect x="358" y="290" width="94" height="36" rx="18" fill="#ffffff" stroke="#3550b8" stroke-width="1.5" /><text x="405.0" y="314" class="b mid" >파일 정리</text></g>
-<g class="chip" style="animation-delay:2.64s"><rect x="464" y="290" width="94" height="36" rx="18" fill="#ffffff" stroke="#3550b8" stroke-width="1.5" /><text x="511.0" y="314" class="b mid" >상태 묻기</text></g>
-<path class="up" d="M768 184V150" stroke="#b4480f" stroke-width="3" fill="none" marker-end="url(#up)"/>
-<text x="28" y="384" class="s" >Sonnet이 같은 문제로 두 번 실패하거나, 복제·물리·AI 중 둘 이상이 섞인 버그면 Opus로 올린다</text>
+<text x="0" y="24" class="h">일의 종류가 모델을 정한다</text>
+<path d="M40 184C150 184 116 92 236 92" fill="none" stroke="#d1d9e0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<text x="270" y="89" class="h" style="fill:#d9480f">Opus 5.5</text>
+<text x="270" y="113" class="s">생각하고 판정하기</text>
+<text x="458" y="100" class="">계획, 원인 찾기, 브리프, 코드 리뷰</text>
+<g class="move"><circle r="0" fill="#d9480f"><animateMotion dur="7.2s" begin="-6.05s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;1" keyPoints="0;1;1" keySplines=".5 0 .15 1;0 0 1 1" path="M40 184C150 184 116 92 236 92"/><animate attributeName="r" dur="7.2s" begin="-6.05s" repeatCount="indefinite" calcMode="spline" values="0;7;7;0;0" keyTimes="0;.06;.2;.25;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<g class="move"><circle r="0" fill="#d9480f"><animateMotion dur="7.2s" begin="-1.44s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;1" keyPoints="0;1;1" keySplines=".5 0 .15 1;0 0 1 1" path="M40 184C150 184 116 92 236 92"/><animate attributeName="r" dur="7.2s" begin="-1.44s" repeatCount="indefinite" calcMode="spline" values="0;7;7;0;0" keyTimes="0;.06;.2;.25;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<path d="M40 184H236" fill="none" stroke="#d1d9e0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M270 138H838" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="270" y="181" class="h" style="fill:#0a7c74">Sonnet 5.5</text>
+<text x="270" y="205" class="s">만들고 재기</text>
+<text x="458" y="192" class="">코딩, 시험, 수치 확인, 번역, 업로드</text>
+<g class="move"><circle r="0" fill="#0a7c74"><animateMotion dur="7.2s" begin="-7.20s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;1" keyPoints="0;1;1" keySplines=".5 0 .15 1;0 0 1 1" path="M40 184H236"/><animate attributeName="r" dur="7.2s" begin="-7.20s" repeatCount="indefinite" calcMode="spline" values="0;7;7;0;0" keyTimes="0;.06;.2;.25;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<g class="move"><circle r="0" fill="#0a7c74"><animateMotion dur="7.2s" begin="-3.74s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;1" keyPoints="0;1;1" keySplines=".5 0 .15 1;0 0 1 1" path="M40 184H236"/><animate attributeName="r" dur="7.2s" begin="-3.74s" repeatCount="indefinite" calcMode="spline" values="0;7;7;0;0" keyTimes="0;.06;.2;.25;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<path d="M40 184C150 184 116 276 236 276" fill="none" stroke="#d1d9e0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M270 230H838" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="270" y="273" class="h" style="fill:#3b5bdb">Haiku 5.5</text>
+<text x="270" y="297" class="s">단순 반복</text>
+<text x="458" y="284" class="">로그 모으기, 파일 정리, 상태 묻기</text>
+<g class="move"><circle r="0" fill="#3b5bdb"><animateMotion dur="7.2s" begin="-4.90s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;1" keyPoints="0;1;1" keySplines=".5 0 .15 1;0 0 1 1" path="M40 184C150 184 116 276 236 276"/><animate attributeName="r" dur="7.2s" begin="-4.90s" repeatCount="indefinite" calcMode="spline" values="0;7;7;0;0" keyTimes="0;.06;.2;.25;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<g class="move"><circle r="0" fill="#3b5bdb"><animateMotion dur="7.2s" begin="-2.59s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.24;1" keyPoints="0;1;1" keySplines=".5 0 .15 1;0 0 1 1" path="M40 184C150 184 116 276 236 276"/><animate attributeName="r" dur="7.2s" begin="-2.59s" repeatCount="indefinite" calcMode="spline" values="0;7;7;0;0" keyTimes="0;.06;.2;.25;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<circle cx="236" cy="92" r="15" fill="#d9480f" class="halo m0"/>
+<circle cx="236" cy="92" r="15" fill="#d9480f" />
+<circle cx="236" cy="184" r="12" fill="#0a7c74" class="halo m1"/>
+<circle cx="236" cy="184" r="12" fill="#0a7c74" />
+<circle cx="236" cy="276" r="9" fill="#3b5bdb" class="halo m2"/>
+<circle cx="236" cy="276" r="9" fill="#3b5bdb" />
+<circle cx="40" cy="184" r="11" fill="#1f2328" />
+<text x="40" y="224" class="mid w">맡길 일</text>
+<text x="0" y="352" class="s">같은 문제로 두 번 실패하거나 복제·물리·AI 중 둘 이상이 섞인 버그면 Sonnet 대신 Opus</text>
 </svg>

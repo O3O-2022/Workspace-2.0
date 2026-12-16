@@ -1,45 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 314" width="840" height="314" role="img" aria-labelledby="t d">
 <title id="t">작업 흐름</title>
 <desc id="d">계획, 코딩, 시험, 판정 순서로 가고 기준에 못 미치면 코딩으로 되돌아간다</desc>
 <style>
-text{font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#eef1f6}
-.h{font-size:21px;font-weight:700} .b{font-size:16px} .s{font-size:15px;fill:#a5aebd} .m{font-family:Consolas,Menlo,'DejaVu Sans Mono',monospace;font-size:15px}
-.mid{text-anchor:middle}
-@keyframes pop{0%,90%,100%{transform:scale(1)}94%{transform:scale(1.16)}}.end{transform-box:fill-box;transform-origin:center;animation:pop 14s infinite}
+text{font-family:-apple-system,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#f0f6fc;font-size:16px}
+.h{font-size:20px;font-weight:700} .s{fill:#9da7b3} .m{font-family:Consolas,Menlo,'DejaVu Sans Mono',monospace} .w{font-weight:700}
+.mid{text-anchor:middle} .halo{transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes r0{0%{opacity:0;transform:scale(1)}1.0%{opacity:0;transform:scale(1)}2.0%{opacity:.38;transform:scale(1.05)}13.0%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(1)}}.r0{animation:r0 12s cubic-bezier(.2,.7,.3,1) infinite}
+@keyframes r1{0%{opacity:0;transform:scale(1)}12.0%{opacity:0;transform:scale(1)}13.0%{opacity:.38;transform:scale(1.05)}24.0%{opacity:0;transform:scale(2.1)}54.0%{opacity:0;transform:scale(1)}55.0%{opacity:.38;transform:scale(1.05)}66.0%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(1)}}.r1{animation:r1 12s cubic-bezier(.2,.7,.3,1) infinite}
+@keyframes r2{0%{opacity:0;transform:scale(1)}23.0%{opacity:0;transform:scale(1)}24.0%{opacity:.38;transform:scale(1.05)}35.0%{opacity:0;transform:scale(2.1)}65.0%{opacity:0;transform:scale(1)}66.0%{opacity:.38;transform:scale(1.05)}77.0%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(1)}}.r2{animation:r2 12s cubic-bezier(.2,.7,.3,1) infinite}
+@keyframes r3{0%{opacity:0;transform:scale(1)}34.0%{opacity:0;transform:scale(1)}35.0%{opacity:.38;transform:scale(1.05)}46.0%{opacity:0;transform:scale(2.1)}76.0%{opacity:0;transform:scale(1)}77.0%{opacity:.38;transform:scale(1.05)}88.0%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(1)}}.r3{animation:r3 12s cubic-bezier(.2,.7,.3,1) infinite}
+@keyframes r4{0%{opacity:0;transform:scale(1)}90.0%{opacity:0;transform:scale(1)}91.0%{opacity:.38;transform:scale(1.05)}99.9%{opacity:0;transform:scale(2.1)}100%{opacity:0;transform:scale(1)}}.r4{animation:r4 12s cubic-bezier(.2,.7,.3,1) infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important} .move{display:none}}
 </style>
-<rect x="1" y="1" width="838" height="298" rx="18" fill="#12161d" stroke="#2c333f" stroke-width="1.5"/>
-<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6d7788"/></marker><marker id="bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8a80"/></marker><marker id="up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff9d66"/></marker></defs>
-<text x="28" y="42" class="h" >맡긴 일 하나가 지나가는 길</text>
-<rect x="28" y="78" width="150" height="116" rx="14" fill="#33211a" stroke="#ff9d66" stroke-width="1.5" class="n n0"/>
-<text x="103.0" y="114" class="h mid" >계획</text>
-<text x="103.0" y="140" class="s mid" >통과 기준 먼저</text>
-<rect x="65.0" y="155" width="76" height="26" rx="13" fill="#ff9d66"/>
-<text x="103.0" y="173" class="b mid" style="font-size:14px;font-weight:700;fill:#12161d">Opus</text>
-<path d="M183 136.0H209" stroke="#6d7788" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
-<rect x="214" y="78" width="150" height="116" rx="14" fill="#15302f" stroke="#5fd6c9" stroke-width="1.5" class="n n1"/>
-<text x="289.0" y="114" class="h mid" >코딩</text>
-<text x="289.0" y="140" class="s mid" >브리프대로 구현</text>
-<rect x="251.0" y="155" width="76" height="26" rx="13" fill="#5fd6c9"/>
-<text x="289.0" y="173" class="b mid" style="font-size:14px;font-weight:700;fill:#12161d">Sonnet</text>
-<path d="M369 136.0H395" stroke="#6d7788" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
-<rect x="400" y="78" width="150" height="116" rx="14" fill="#15302f" stroke="#5fd6c9" stroke-width="1.5" class="n n2"/>
-<text x="475.0" y="114" class="h mid" >시험</text>
-<text x="475.0" y="140" class="s mid" >수치 재서 보고</text>
-<rect x="437.0" y="155" width="76" height="26" rx="13" fill="#5fd6c9"/>
-<text x="475.0" y="173" class="b mid" style="font-size:14px;font-weight:700;fill:#12161d">Sonnet</text>
-<path d="M555 136.0H581" stroke="#6d7788" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
-<rect x="586" y="78" width="150" height="116" rx="14" fill="#33211a" stroke="#ff9d66" stroke-width="1.5" class="n n3"/>
-<text x="661.0" y="114" class="h mid" >판정</text>
-<text x="661.0" y="140" class="s mid" >안 만든 세션이</text>
-<rect x="623.0" y="155" width="76" height="26" rx="13" fill="#ff9d66"/>
-<text x="661.0" y="173" class="b mid" style="font-size:14px;font-weight:700;fill:#12161d">Opus</text>
-<path d="M741 136.0H767" stroke="#6d7788" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
-<circle class="end" cx="796" cy="136.0" r="24" fill="#79d897"/>
-<path d="M786 136.0l7 8 13-15" fill="none" stroke="#12161d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="796" y="182.0" class="s mid" style="fill:#79d897;font-weight:700">통과</text>
-<path d="M661.0 199V226Q661.0 238 649.0 238H301.0Q289.0 238 289.0 226V201" stroke="#ff8a80" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#bad)"/>
-<text x="475.0" y="226" class="s mid" style="fill:#ff8a80">기준 미달이면 되돌리기</text>
-<text x="475.0" y="265" class="b mid" >같은 문제로 두 번 실패하면 코딩도 Opus가 맡는다</text>
-<g class="move"><g><rect x="-15" y="-19" width="30" height="38" rx="5" fill="#1a2029" stroke="#eef1f6" stroke-width="2"/><path d="M-8 -9H8M-8 -1H8M-8 7H3" stroke="#a5aebd" stroke-width="2.5" stroke-linecap="round"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyTimes="0.000;0.060;0.120;0.170;0.230;0.280;0.340;0.420;0.560;0.620;0.680;0.730;0.790;0.860;0.920;1.000" keyPoints="0.0000;0.0000;0.1025;0.1025;0.2050;0.2050;0.3074;0.3074;0.6975;0.6975;0.8000;0.8000;0.9025;0.9025;1.0000;1.0000" path="M103.0 70H661.0V238H289.0V70H661.0H796V112.0"/></g></g>
+<text x="0" y="24" class="h">맡긴 일 하나가 지나가는 길</text>
+<path d="M90 150H796" fill="none" stroke="#3d444d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M690 150C690 88 610 76 490 76S290 88 290 150" fill="none" stroke="#3d444d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/>
+<text x="490" y="62" class="s mid">기준 미달이면 되돌리기</text>
+<circle cx="90" cy="150" r="18" fill="#ff8a4c" class="halo r0"/>
+<circle cx="90" cy="150" r="16" fill="#0d1117" stroke="#ff8a4c" stroke-width="5"/>
+<text x="90" y="200" class="h mid">계획</text>
+<text x="90" y="226" class="s mid">통과 기준 먼저</text>
+<text x="90" y="252" class="w mid" style="fill:#ff8a4c">Opus</text>
+<circle cx="290" cy="150" r="18" fill="#3fc7ba" class="halo r1"/>
+<circle cx="290" cy="150" r="16" fill="#0d1117" stroke="#3fc7ba" stroke-width="5"/>
+<text x="290" y="200" class="h mid">코딩</text>
+<text x="290" y="226" class="s mid">브리프대로 구현</text>
+<text x="290" y="252" class="w mid" style="fill:#3fc7ba">Sonnet</text>
+<circle cx="490" cy="150" r="18" fill="#3fc7ba" class="halo r2"/>
+<circle cx="490" cy="150" r="16" fill="#0d1117" stroke="#3fc7ba" stroke-width="5"/>
+<text x="490" y="200" class="h mid">시험</text>
+<text x="490" y="226" class="s mid">수치 재서 보고</text>
+<text x="490" y="252" class="w mid" style="fill:#3fc7ba">Sonnet</text>
+<circle cx="690" cy="150" r="18" fill="#ff8a4c" class="halo r3"/>
+<circle cx="690" cy="150" r="16" fill="#0d1117" stroke="#ff8a4c" stroke-width="5"/>
+<text x="690" y="200" class="h mid">판정</text>
+<text x="690" y="226" class="s mid">안 만든 세션이</text>
+<text x="690" y="252" class="w mid" style="fill:#ff8a4c">Opus</text>
+<circle cx="796" cy="150" r="18" fill="#3fc7ba" class="halo r4"/>
+<circle cx="796" cy="150" r="18" fill="#3fc7ba" />
+<path d="M789 150l5 6 9-11" fill="none" stroke="#0d1117" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="796" y="198" class="mid w" style="fill:#3fc7ba">통과</text>
+<g class="move"><circle r="3.5" fill="#f0f6fc" opacity="0.09"><animateMotion dur="12s" begin="-11.775s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.05;0.13;0.16;0.24;0.27;0.35;0.41;0.55;0.58;0.66;0.69;0.77;0.83;0.91;1" keyPoints="0.0000;0.0000;0.1270;0.1270;0.2540;0.2540;0.3810;0.3810;0.6787;0.6787;0.8057;0.8057;0.9327;0.9327;1.0000;1.0000" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1" path="M90 150H690C690 88 610 76 490 76S290 88 290 150H796"/><animate attributeName="r" dur="12s" begin="-11.775s" repeatCount="indefinite" calcMode="spline" values="0;3.5;3.5;0;0" keyTimes="0;.03;.9;.94;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<g class="move"><circle r="4.4" fill="#f0f6fc" opacity="0.14"><animateMotion dur="12s" begin="-11.82s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.05;0.13;0.16;0.24;0.27;0.35;0.41;0.55;0.58;0.66;0.69;0.77;0.83;0.91;1" keyPoints="0.0000;0.0000;0.1270;0.1270;0.2540;0.2540;0.3810;0.3810;0.6787;0.6787;0.8057;0.8057;0.9327;0.9327;1.0000;1.0000" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1" path="M90 150H690C690 88 610 76 490 76S290 88 290 150H796"/><animate attributeName="r" dur="12s" begin="-11.82s" repeatCount="indefinite" calcMode="spline" values="0;4.4;4.4;0;0" keyTimes="0;.03;.9;.94;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<g class="move"><circle r="5.3" fill="#f0f6fc" opacity="0.19"><animateMotion dur="12s" begin="-11.865s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.05;0.13;0.16;0.24;0.27;0.35;0.41;0.55;0.58;0.66;0.69;0.77;0.83;0.91;1" keyPoints="0.0000;0.0000;0.1270;0.1270;0.2540;0.2540;0.3810;0.3810;0.6787;0.6787;0.8057;0.8057;0.9327;0.9327;1.0000;1.0000" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1" path="M90 150H690C690 88 610 76 490 76S290 88 290 150H796"/><animate attributeName="r" dur="12s" begin="-11.865s" repeatCount="indefinite" calcMode="spline" values="0;5.3;5.3;0;0" keyTimes="0;.03;.9;.94;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<g class="move"><circle r="6.2" fill="#f0f6fc" opacity="0.24"><animateMotion dur="12s" begin="-11.91s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.05;0.13;0.16;0.24;0.27;0.35;0.41;0.55;0.58;0.66;0.69;0.77;0.83;0.91;1" keyPoints="0.0000;0.0000;0.1270;0.1270;0.2540;0.2540;0.3810;0.3810;0.6787;0.6787;0.8057;0.8057;0.9327;0.9327;1.0000;1.0000" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1" path="M90 150H690C690 88 610 76 490 76S290 88 290 150H796"/><animate attributeName="r" dur="12s" begin="-11.91s" repeatCount="indefinite" calcMode="spline" values="0;6.2;6.2;0;0" keyTimes="0;.03;.9;.94;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<g class="move"><circle r="7.1" fill="#f0f6fc" opacity="0.29"><animateMotion dur="12s" begin="-11.955s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.05;0.13;0.16;0.24;0.27;0.35;0.41;0.55;0.58;0.66;0.69;0.77;0.83;0.91;1" keyPoints="0.0000;0.0000;0.1270;0.1270;0.2540;0.2540;0.3810;0.3810;0.6787;0.6787;0.8057;0.8057;0.9327;0.9327;1.0000;1.0000" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1" path="M90 150H690C690 88 610 76 490 76S290 88 290 150H796"/><animate attributeName="r" dur="12s" begin="-11.955s" repeatCount="indefinite" calcMode="spline" values="0;7.1;7.1;0;0" keyTimes="0;.03;.9;.94;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<g class="move"><circle r="8" fill="#f0f6fc" opacity="1.00"><animateMotion dur="12s" begin="-12s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.05;0.13;0.16;0.24;0.27;0.35;0.41;0.55;0.58;0.66;0.69;0.77;0.83;0.91;1" keyPoints="0.0000;0.0000;0.1270;0.1270;0.2540;0.2540;0.3810;0.3810;0.6787;0.6787;0.8057;0.8057;0.9327;0.9327;1.0000;1.0000" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1" path="M90 150H690C690 88 610 76 490 76S290 88 290 150H796"/><animate attributeName="r" dur="12s" begin="-12s" repeatCount="indefinite" calcMode="spline" values="0;8;8;0;0" keyTimes="0;.03;.9;.94;1" keySplines=".5 0 .15 1;.5 0 .15 1;.5 0 .15 1;.5 0 .15 1"/></circle></g>
+<text x="0" y="300" class="s">같은 문제로 두 번 실패하면 코딩도 Opus가 맡는다</text>
 </svg>

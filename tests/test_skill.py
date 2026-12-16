@@ -1,13 +1,19 @@
 """python -m unittest discover tests"""
+import io
+import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 SCRIPTS = os.path.join(os.path.dirname(__file__), "..", "skill", "workspace-2", "scripts")
 sys.path.insert(0, SCRIPTS)
+import guard  # noqa: E402
 import longfiles  # noqa: E402
 import route  # noqa: E402
+import usage  # noqa: E402
 
 # task -> (job, tier)
 CASES = {
@@ -40,6 +46,11 @@ CASES = {
     "Run the test plan": ("test", "standard"),
     "Translate the menu into five languages": ("routine", "standard"),
     "Collect the build logs": ("repeat", "light"),
+    "Make a plan for the migration": ("plan", "deep"),
+    "Change nothing, just review the code": ("judge", "deep"),
+    "Sort out the failing tests": ("test", "standard"),
+    "Write a script that collects logs": ("code", "standard"),
+    "저장 기능이 안 돼": ("code", "standard"),
     "Tidy up the downloads folder": ("repeat", "light"),
     "How far along is the trailer?": ("repeat", "light"),
     "저장 기능 설계하고 브리프 쓰기": ("plan", "deep"),
@@ -79,6 +90,108 @@ class Route(unittest.TestCase):
     def test_names_fit(self):
         for task in CASES:
             self.assertLessEqual(len(route.make_name(task * 3)), 45)
+
+
+    def test_says_when_it_is_unsure(self):
+        for task in ("Look into the thing", "Trailer review and upload", "메뉴 화면 좀", "최종 영상 검토하고 업로드해 줘", "Make a status page"):
+            self.assertIn("unsure", route.route(task), task)
+        for task in ("Fix the date format", "Please review the diff", "설정 화면 구현", "Find the root cause of the crash"):
+            self.assertNotIn("unsure", route.route(task), task)
+
+
+class Guard(unittest.TestCase):
+    def setUp(self):
+        patch = mock.patch.dict(os.environ)
+        patch.start()
+        self.addCleanup(patch.stop)
+        os.environ.pop("CLAUDE_CODE_SUBAGENT_MODEL", None)
+
+    def ask(self, tool, **args):
+        return guard.check({"tool_name": tool, "tool_input": args})
+
+    def test_stops_only_calls_that_inherit_the_model(self):
+        start = "mcp__ccd_session__start_session"
+        for tool, args in [("Agent", {"prompt": "x"}), ("Agent", {"prompt": "x", "subagent_type": "Explore"}), (start, {"prompt": "x", "title": "y"})]:
+            self.assertTrue(self.ask(tool, **args), (tool, args))
+        for tool, args in [("Agent", {"prompt": "x", "model": "haiku"}), ("Agent", {"prompt": "x", "subagent_type": "fork"}),
+                           ("Agent", {"prompt": "x", "subagent_type": "my-reviewer"}), (start, {"title": "offer"}), (start, {"proposal_id": "1"}),
+                           (start, {"prompt": "x", "context": "fork"}), (start, {"prompt": "x", "target": "cloud"}), ("Bash", {"command": "ls"})]:
+            self.assertIsNone(self.ask(tool, **args), (tool, args))
+
+    def test_answer_names_a_model_the_tool_accepts(self):
+        why = self.ask("Agent", description="Collect the build logs", prompt="x")["hookSpecificOutput"]
+        self.assertEqual(why["permissionDecision"], "deny")
+        self.assertIn('"haiku"', why["permissionDecisionReason"])
+        why = self.ask("mcp__ccd_session__start_session", title="Fix the date format", prompt="x")["hookSpecificOutput"]
+        self.assertIn('"claude-sonnet-5-5"', why["permissionDecisionReason"])
+
+    def test_on_and_off_keep_the_other_settings(self):
+        mine = {"theme": "dark", "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "mine"}]}]}}
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, CLAUDE_CONFIG_DIR=d), mock.patch("sys.stdout", io.StringIO()):
+            path = os.path.join(d, "settings.json")
+
+            def read():
+                with open(path, encoding="utf-8") as f:
+                    return json.load(f)
+            guard.switch(True)  # no settings file yet
+            guard.switch(False)
+            self.assertEqual(read(), {})
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(mine, f)
+            guard.switch(True)
+            guard.switch(True)
+            self.assertEqual(len(read()["hooks"]["PreToolUse"]), 2)
+            with open(path + ".before-guard", encoding="utf-8") as f:
+                self.assertEqual(json.load(f), mine)
+            guard.switch(False)
+            self.assertEqual(read(), mine)
+            for odd in ({"hooks": None}, {"hooks": {"PreToolUse": None}}):
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(odd, f)
+                guard.switch(True)
+                self.assertEqual(len(read()["hooks"]["PreToolUse"]), 1)
+            for broken in ("{", "[1]"):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(broken)
+                with self.assertRaises(SystemExit):
+                    guard.switch(True)
+                with open(path, encoding="utf-8") as f:
+                    self.assertEqual(f.read(), broken)
+
+    def test_hook_command_runs_and_survives_a_deleted_skill(self):
+        call = json.dumps({"tool_name": "Agent", "tool_input": {"description": "로그 모으기", "prompt": "x"}}).encode()
+        for script, expected in ((guard.__file__, b'"deny"'), ("gone/guard.py", b"")):
+            r = subprocess.run([sys.executable, "-c", guard.RUN, script], input=call, capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(expected, r.stdout)
+            self.assertTrue(expected or not r.stdout)
+
+
+class Usage(unittest.TestCase):
+    def test_counts_each_message_once_and_prices_it(self):
+        def line(mid, model, out):
+            return json.dumps({"type": "assistant", "timestamp": "2026-12-01T00:00:00Z", "message": {"id": mid, "model": model, "usage": {
+                "input_tokens": 1_000_000, "cache_creation_input_tokens": 1_000_000, "cache_read_input_tokens": 1_000_000, "output_tokens": out,
+                "cache_creation": {"ephemeral_1h_input_tokens": 1_000_000}}}}, separators=(",", ":")) + "\n"
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.jsonl"), "w") as f:
+                f.write(line("1", "claude-opus-5-5", 5) + line("1", "claude-opus-5-5", 1_000_000) + "broken\n" + line("2", "mystery", 1))
+            import datetime
+            rows = list(usage.requests(d, datetime.datetime(2026, 11, 1, tzinfo=datetime.timezone.utc)))
+        self.assertEqual(len(rows), 2)
+        self.assertAlmostEqual(usage.cost(*rows[0][:2], usage.PRICES), 4 + 8 + 0.20 + 20)
+        self.assertIn("no price", usage.report(rows, usage.PRICES, "claude-opus-5-5"))
+
+    def test_bad_prices_in_models_json_are_skipped(self):
+        for prices in ("null", "[1]", '{"a": [4, 20], "b": 4, "c": ["1", "2", "3"], "d": [1, 2, 3]}'):
+            with mock.patch("builtins.open", mock.mock_open(read_data='{"deep": ["x"], "prices": %s}' % prices)), mock.patch("sys.stderr", io.StringIO()):
+                got, deep = usage.load_prices()
+            self.assertEqual(deep, "claude-opus-5-5")
+            self.assertEqual(set(got) - set(usage.PRICES), {"d"} if "d" in prices else set())
+
+    def test_long_haiku_prompt_costs_more(self):
+        small, big = (usage.cost("claude-haiku-5-5", (n, 0, 0, 0, 0), usage.PRICES) for n in (100_000, 200_000))
+        self.assertAlmostEqual(big, small * 10)
 
 
 class LongFiles(unittest.TestCase):

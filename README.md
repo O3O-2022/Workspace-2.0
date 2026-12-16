@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.png">
-  <img src="docs/hero-light.png" alt="Workspace 2.0: 계획과 판정, 코딩과 시험, 단순 반복을 세 층으로 나눈 그림" width="100%">
+  <img src="docs/hero-light.png" alt="Workspace 2.0: 계획과 판정은 Opus, 코딩과 시험은 Sonnet, 단순 반복은 Haiku" width="100%">
 </picture>
 
 # Workspace 2.0
 
-[![Discord](https://img.shields.io/badge/Discord-%EC%B0%B8%EC%97%AC%ED%95%98%EA%B8%B0-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/fQasmAYw9D) [![Ko-fi](https://img.shields.io/badge/Ko--fi-%ED%9B%84%EC%9B%90%ED%95%98%EA%B8%B0-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/zip_yogurt)
+[![Discord](https://img.shields.io/badge/Discord-%EC%B0%B8%EC%97%AC%ED%95%98%EA%B8%B0-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/fQasmAYw9D) [![Ko-fi](https://img.shields.io/badge/Ko--fi-%ED%9B%84%EC%9B%90%ED%95%98%EA%B8%B0-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/zip_yogurt)
 
 **Claude Code에서 서브 세션과 서브 에이전트를 알뜰하게 쓰는 스킬이다.**
 일의 종류를 보고 모델을 고르고, 세션 이름을 알아보기 쉽게 짓고, 짧은 브리프를 써 준다. 슬래시 명령 한 줄이면 된다.
@@ -54,7 +54,8 @@
 </picture>
 
 - **통과 기준을 먼저 쓴다.** 계획한 쪽이 코딩 전에 숫자나 시험으로 브리프에 적는다. "더 좋아 보이게"는 기준이 아니다.
-- **만든 쪽은 판정하지 않는다.** 코드를 쓴 세션은 잰 값만 보고하고, 최종 판정은 다른 세션이 기준과 견줘서 내린다. `/ws-judge`가 이 일을 한다.
+- **만든 쪽은 판정하지 않는다.** 코드를 쓴 세션은 잰 값만 보고하고, 최종 판정은 다른 쪽이 기준과 견줘서 내린다. `/ws-judge`가 이 일을 한다.
+- **작은 수정은 가볍게 판정한다.** 50줄 안팎이고 시험을 통과했으면 총괄이 바뀐 부분만 읽고 끝낸다. 큰 수정, 그림·영상·소리, 로그인·결제·삭제·공개처럼 위험한 일만 판정 에이전트를 따로 띄운다.
 
 ## 긴 파일 나누기
 
@@ -109,7 +110,7 @@ powershell -ExecutionPolicy Bypass -File Workspace-2.0\install.ps1
 | `/ws-brief <일>` | 통과 기준이 든 브리프만 쓰기 |
 | `/ws-judge <결과물>` | 만든 쪽이 아닌 세션이 기준대로 판정 |
 | `/ws-audit` | 연결된 세션의 모델과 흐린 이름을 한 번에 정리 |
-| `/ws-lighten` | 총괄 점검: 컨텍스트 크기, 5시간 한도, 보관할 세션 |
+| `/ws-lighten` | 총괄 점검: 컨텍스트 크기, 5시간 한도, 모델별 사용량, 보관할 세션 |
 | `/ws-handoff` | 새 세션에 넘길 인계 메모 |
 | `/ws-split [파일]` | 긴 파일 찾기, 역할별로 나누기 |
 | `/ws-terse [on\|off]` | 이 세션만 짧고 정확하게 말하기 |
@@ -126,7 +127,28 @@ python skill/workspace-2/scripts/route.py --table "로그인 튕김 원인 찾�
 | [Feature] 설정 화면 구현 | code | standard | `claude-sonnet-5-5` | 구현 |
 | [Ops] 빌드 로그 모으기 | repeat | light | `claude-haiku-5-5` | 모으 |
 
-키워드로 고르는 도구라 틀릴 수 있다. 이유가 이상하면 위의 표를 따른다.
+키워드로 고르는 도구라 틀릴 수 있다. 말이 애매하면 `unsure`라고 알려 주고, 그때는 Claude가 위의 표를 보고 정한다.
+
+## 잊지 않게 막아 두기
+
+규칙은 잊을 수 있다. 훅을 켜 두면 모델을 정하지 않고 시작한 서브 에이전트와 서브 세션을 막고, 어울리는 모델을 알려 준다. Claude가 모델을 넣어 다시 보내면 통과한다.
+
+```bash
+python ~/.claude/skills/workspace-2/scripts/guard.py --on    # 켜기
+python ~/.claude/skills/workspace-2/scripts/guard.py --off   # 끄기
+```
+
+윈도 PowerShell에서는 `~` 대신 `$HOME`을 쓴다: `python $HOME\.claude\skills\workspace-2\scripts\guard.py --on`
+
+처음에는 꺼져 있다. 직접 만든 에이전트는 자기 파일에 모델을 적으므로 막지 않는다. 켜면 `~/.claude/settings.json`에 훅 하나가 들어가고, 고치기 전 파일은 `settings.json.before-guard`로 남는다.
+
+## 얼마나 쓰는지 재기
+
+```bash
+python ~/.claude/skills/workspace-2/scripts/usage.py --days 7
+```
+
+이 컴퓨터에 남은 Claude Code 기록을 읽어 모델마다 쓴 토큰과 정가 기준 비용을 보여 준다. 같은 토큰을 전부 Opus로 썼을 때와도 견줘 준다. 기록은 밖으로 나가지 않는다. 정가로 셈한 값이라 구독 요금과는 다르다.
 
 ## 짧고 정확하게 말하기
 
@@ -140,19 +162,21 @@ python skill/workspace-2/scripts/route.py --table "로그인 튕김 원인 찾�
 
 ## 알아 둘 것
 
-- 얼마나 아끼는지는 요금제와 일에 따라 다르다. 측정한 절감률은 아직 없다.
+- 얼마나 아끼는지는 요금제와 일에 따라 다르다. 설치 전후에 `usage.py`로 직접 재 보는 것이 가장 정확하다.
 - 세션은 자기 모델을 바꿀 수 없다. 총괄 세션의 모델은 앱 메뉴에서 직접 고른다.
 - 자동 권한 모드에서 모델 바꾸기가 한 번 거절될 수 있다. 오류에 나온 입력 그대로 한 번만 다시 보내면 된다.
-- 이 스킬은 권한 설정을 바꾸거나, 푸시하거나, 무언가를 공개하지 않는다.
+- 이 스킬은 권한 설정을 바꾸거나, 푸시하거나, 무언가를 공개하지 않는다. `settings.json`은 훅을 직접 켜거나 끌 때만 고친다.
 
 <details>
 <summary>그림 다시 만들기, 시험 돌리기</summary>
 
 ```bash
-python tools/make_svgs.py        # 움직이는 SVG
+python tools/make_svgs.py        # 아이콘과 움직이는 SVG
 python tools/make_pictures.py    # PhotoCraft로 그리는 PNG
 python -m unittest discover tests
 ```
+
+색, 글꼴, 아이콘 모양은 `tools/look.py` 한 곳에서 정한다. 아이콘 파일은 [`icon.png`](docs/icon.png), [`icon-light.svg`](docs/icon-light.svg), [`icon-dark.svg`](docs/icon-dark.svg).
 
 </details>
 
@@ -163,14 +187,16 @@ python -m unittest discover tests
 **Workspace 2.0** is a Claude Code skill that keeps sub-sessions and sub-agents cheap. New sessions inherit the parent's model, so a hub on the top model runs even uploads and log collecting on it. This skill picks the model by job, names the session `[Category] verb + object`, and writes a short brief.
 
 - **Model split:** planning, root causes, briefs, final verdicts and code review on Opus 5.5; coding and testing on Sonnet 5.5; simple repetition on Haiku 5.5. Coding moves up to Opus when a bug mixes two or more of multiplayer replication, physics and AI decisions, or after two failures on the same problem.
-- **Criteria first, separate judge:** the planner writes checkable pass criteria into the brief, and whoever wrote the code does not give the final verdict (`/ws-judge`).
+- **Criteria first, separate judge:** the planner writes checkable pass criteria into the brief, and whoever wrote the code does not give the final verdict (`/ws-judge`). Small tested changes are judged by the hub from the diff alone; a separate judge is kept for big, visual or risky ones.
 - **Long files:** over 3,000 lines, split by role. Plan first, behaviour unchanged, build and the same test right after, files joined only by declarations and calls, no shared file-level globals. `longfiles.py` finds them.
+- **Guard (off by default):** `guard.py --on` adds a hook that refuses a sub-agent or sub-session started without a model and answers with the suggested one. Agent types you wrote yourself are left alone. `--off` removes it. In Windows PowerShell write `$HOME` instead of `~`.
+- **Usage:** `usage.py --days 7` reads Claude Code's local transcripts and shows tokens and list-price cost per model, next to the same tokens on Opus. Nothing leaves your computer.
 - **Commands:** `/ws`, `/ws-spawn`, `/ws-route`, `/ws-brief`, `/ws-judge`, `/ws-audit`, `/ws-lighten`, `/ws-handoff`, `/ws-split`, `/ws-terse`. `/ws-name` and `/ws-idle` are now part of `/ws-audit`.
 - **Workspace Terse** output style: short, exact replies that never drop numbers, paths or negations. It saves output tokens only, so expect a small saving.
 
-Install: `git clone https://github.com/O3O-2022/Workspace-2.0.git`, then `sh Workspace-2.0/install.sh` (or `install.ps1` on Windows). Your existing `models.json` is kept. Change model ids, the job split and the line limit there. `route.py` has no dependencies, understands English and Korean, and matches keywords, so it can be wrong.
+Install: `git clone https://github.com/O3O-2022/Workspace-2.0.git`, then `sh Workspace-2.0/install.sh` (or `install.ps1` on Windows). Your existing `models.json` is kept. Change model ids, the job split and the line limit there. `route.py` has no dependencies, understands English and Korean, and matches keywords, so it can be wrong; ambiguous text is marked `unsure`.
 
-Names and line counts in the pictures are examples. There is no measured saving yet.
+Names and line counts in the pictures are examples. Savings depend on your work: measure before and after with `usage.py`.
 
 ## License
 

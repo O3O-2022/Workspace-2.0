@@ -10,7 +10,7 @@ Print exactly this table and nothing else:
 | `/ws-brief <task>` | Write a short brief with pass criteria only |
 | `/ws-judge <work>` | Final verdict against the pass criteria, not by the author |
 | `/ws-audit` | Put every linked session on the right model, fix unclear names |
-| `/ws-lighten` | Check the hub: context size, 5-hour usage, sessions to archive |
+| `/ws-lighten` | Check the hub: context size, 5-hour usage, spend by model, sessions to archive |
 | `/ws-handoff` | Write a short handoff note for a new session |
 | `/ws-split [file]` | List long code files, or split one by role (plan first, then build + test) |
 | `/ws-terse [on\|off]` | Short, exact replies for this session |

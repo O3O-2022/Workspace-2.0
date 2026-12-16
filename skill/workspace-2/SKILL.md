@@ -26,16 +26,27 @@ python scripts/route.py "fix the date format in the report"
 # → {"job": "code", "tier": "standard", "model": "claude-sonnet-5-5", "name": "[Bug] Fix the date format in the report", ...}
 ```
 
-It matches keywords, so it can be wrong. If its `reason` does not fit the task, go by the table.
+It matches keywords, so it can be wrong. An `unsure` line means the text was ambiguous: ignore the pick and decide by the table. Do the same when its `reason` does not fit the task.
 
 Rules:
 - **Pass criteria come first.** The planner writes them into the brief before any code: numbers, a test, a file. Not "looks better".
 - **The author does not judge.** Whoever wrote the code reports measurements; another session (`judge`) gives the final verdict against the criteria. `/ws-judge` does this.
+- **Size the verdict to the change.** A second reader is not free, so:
+
+  | Change | Who judges | What they get |
+  | --- | --- | --- |
+  | up to ~50 changed lines, tests pass, nothing to look at or listen to | the planner or the hub itself, in this conversation | the diff and the test output, read once |
+  | anything bigger, or a picture, video, sound | one fresh sub-agent on the `judge` model | the criteria and where the result is; it answers in 10 lines or fewer |
+  | login, payment, deleting data, publishing | always the fresh sub-agent, whatever the size | the same |
+
+  If the hub wrote the change itself, it is the author: use the sub-agent.
 - **Cause unknown → plan first.** Find the cause on `deep`, then hand the fix to `standard`.
 - **Escalate on failure, not on fear.** Failed twice on the same problem → one tier up (`route.py --fails 2 "<task>"`). Coding goes from Sonnet to Opus this way.
 - **`frontier` is opt-in.** Only for something that failed twice on `deep`, one session at a time, and tell the user first.
 - **Idle sessions go down a tier**, but only after a long pause (see section 2).
-- Sub-agents (Agent tool): pass `model` explicitly.
+- Sub-agents (Agent tool): pass `model` explicitly. Without it they run on the parent's model.
+
+**These are rules, so they can be forgotten.** `python scripts/guard.py --on` adds a hook that refuses a sub-agent or sub-session started without a model and answers with the suggested one. It edits the user's `settings.json` (with a backup), so run it only when they ask; `--off` removes it.
 
 **Other models or another split:** edit `scripts/models.json`. The tier lines hold the model ids from your app's model picker; `jobs` says which tier does which job. `route.py` reads both.
 
@@ -88,6 +99,7 @@ The hub's context is re-read on every turn, so the hub is usually the biggest sp
 - Use `get_session` / `list_events` with a small `limit` instead of full transcripts.
 - When the hub's context passes ~200k tokens, ask the user to run `/compact`.
 - Check `get_usage` before fanning out. If the 5-hour window is above ~60%, run two or three sessions, not six.
+- `python scripts/usage.py --days 7` shows what each model really used on this computer, at list prices, next to the same tokens on the top model.
 - Offer to archive sessions that are done and will not be resumed.
 
 ## 6. Audit on demand ("put every session on the right model")
@@ -128,4 +140,4 @@ For every session, install `output-styles/workspace-terse.md` as the output styl
 
 - It does not change permission modes, push code, or publish anything.
 - It does not pick a model more expensive than the user's current one without saying so.
-- It does not know your exact prices. The tiers are relative; check your plan's pricing page.
+- It does not know your bill. `usage.py` uses API list prices; a subscription counts differently.

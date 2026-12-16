@@ -9,6 +9,7 @@ Usage:
 
 Jobs: plan, judge, hard-code, code, test, routine, repeat. models.json maps job -> tier -> model id.
 Deterministic keyword matching (English + Korean). No network, no dependencies.
+When the text is ambiguous the result has an "unsure" line: the caller decides by the table in SKILL.md.
 """
 import argparse
 import json
@@ -37,9 +38,9 @@ JOB_WORDS = {
     "judge": ["review", "judge", "verdict", "pick the best", "choose", "approve", "look and feel",
               "critique", "final check", "final look", "check the screenshot", "check the video", "check the picture",
               "검토", "리뷰", "판정", "판단", "고르", "골라", "심사", "최종 확인"],
-    "code": ["fix", "implement", "add", "write code", "coding", "improve", "refactor", "rewrite", "write a function", "patch", "debug",
+    "code": ["fix", "implement", "add", "write code", "write a script", "coding", "bug$", "broken", "improve", "refactor", "rewrite", "write a function", "patch", "debug",
              "build a", "create", "optimi", "split", "rename", "support", "hook up", "port$", "update", "change", "make",
-             "고치", "고쳐", "수정", "구현", "추가", "만들", "리팩", "최적화", "코딩", "나누", "바꾸", "변경"],
+             "고치", "고쳐", "수정", "구현", "추가", "만들", "리팩", "최적화", "코딩", "나누", "바꾸", "변경", "안 돼", "안돼", "안 됨", "안됨", "버그"],
     "test": ["test", "measure", "benchmark", "verify", "check the number", "check number", "re-run", "rerun",
              "profile", "수치 재", "시험", "테스트", "측정", "벤치마크", "수치 확인", "숫자 확인", "검사"],
     "routine": ["translat", "localiz", "upload", "fill", "form$", "commit", "export", "package", "screenshot",
@@ -50,6 +51,11 @@ JOB_WORDS = {
                "copy", "delete", "archive", "summar", "look up", "lookup", "read the log", "show me",
                "모으", "모아", "수집", "정리", "목록", "옮기", "요약", "찾아봐", "보여줘", "잡담"],
 }
+
+# Too vague to win when the text also names another job ("make a plan", "sort out the tests").
+WEAK = {"make", "change", "sort"}
+# Two steps in one task: each may belong to a different job.
+STEPS = re.compile(r"\b(and|then)\b|[,;]|하고|그리고|해서|한 뒤|한 다음")
 
 # An unknown cause needs a planner even when the sentence also says "fix".
 UNKNOWN_CAUSE = ["root cause", "why$", "unknown cause", "원인", "왜 "]
@@ -112,31 +118,36 @@ def hits(words, text):
 
 
 def pick_job(text):
-    """Return (job, reason). English names the action first, Korean names it last."""
+    """Return (job, reason, doubt). English names the action first, Korean names it last."""
+    text = FILLER.sub("", text.strip())
     low = text.lower()
     cause = hits(UNKNOWN_CAUSE, low)
     if cause:
-        return "plan", f"cause unknown: {cause[0]}"
+        return "plan", f"cause unknown: {cause[0]}", None
     korean = bool(HANGUL.search(text))
-    best = None
+    found = []  # (distance from where the action is named, job, keyword)
     for job, words in JOB_WORDS.items():
-        for w in words:
-            m = find(w, low)
-            if not m:
-                continue
-            pos = -m.end() if korean else m.start()
-            if best is None or pos < best[0]:
-                best = (pos, job, w.strip(" $"))
-    _, job, word = best or (0, "routine", "no strong signal: default")
-    if job == "code" or best is None:
-        areas = [a for a, words in AREAS.items() if hits(words, low)]
-        if len(areas) >= 2:
-            return "hard-code", "mixes " + " + ".join(areas)
-    return job, word
+        near = [(len(low) - m.end() if korean else m.start(), job, w.strip(" $"))
+                for w in words for m in [find(w, low)] if m]
+        found += [min(near, key=lambda n: n[0])] if near else []
+    found.sort(key=lambda n: (n[2] in WEAK, n[0]))
+    areas = [a for a, words in AREAS.items() if hits(words, low)]
+    if len(areas) >= 2 and (not found or found[0][1] == "code"):
+        return "hard-code", "mixes " + " + ".join(areas), None
+    if not found:
+        return "routine", "no keyword matched", "nothing in the text says what kind of job it is"
+    distance, job, word = found[0]
+    # The action sits at the very start (English) or end (Korean). Further in, it may be something else.
+    other = next((n for n in found[1:] if DEFAULT_JOBS[n[1]] != DEFAULT_JOBS[job]), None)
+    if other and (distance > 4 or STEPS.search(low)):
+        return job, word, f"could also be {other[1]} ({other[2]})"
+    if distance > 15 and len(found) == 1:
+        return job, word, f'the only clue is "{word}"'
+    return job, word, None
 
 
 def pick_tier(text, jobs, idle=False, fails=0):
-    job, reason = pick_job(text)
+    job, reason, doubt = pick_job(text)
     if hits(FAILED, text.lower()):
         fails = max(fails, 2)
     level = TIERS.index(jobs[job])
@@ -146,7 +157,7 @@ def pick_tier(text, jobs, idle=False, fails=0):
     if idle:
         level = max(0, level - 1)
         reason += "; idle, one tier down"
-    return job, TIERS[level], reason
+    return job, TIERS[level], reason, doubt
 
 
 def make_name(text, limit=45):
@@ -166,8 +177,10 @@ def make_name(text, limit=45):
 
 def route(text, idle=False, fails=0):
     models, jobs = load_config()
-    job, tier, reason = pick_tier(text, jobs, idle, fails)
+    job, tier, reason, doubt = pick_tier(text, jobs, idle, fails)
     out = {"job": job, "tier": tier, "model": models[tier], "name": make_name(text), "reason": reason}
+    if doubt:
+        out["unsure"] = f"{doubt}; decide by the table in SKILL.md"
     if job in ("code", "hard-code"):
         out["verdict_by"] = f"another session on {models[jobs['judge']]}, not the author"
     return out
@@ -186,6 +199,9 @@ def main(argv):
         print("| --- | --- | --- | --- | --- |")
         for r in results:
             r = {k: v.replace("|", "\\|") for k, v in r.items()}
+            if "unsure" in r:
+                r["job"] += " ?"
+                r["reason"] += " - unsure: " + r["unsure"].split(";")[0]
             print(f"| {r['name']} | {r['job']} | {r['tier']} | `{r['model']}` | {r['reason']} |")
     else:
         print(json.dumps(results[0] if len(results) == 1 else results, ensure_ascii=False, indent=2))

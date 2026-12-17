@@ -10,7 +10,8 @@ Print exactly this table and nothing else:
 | `/ws-plan <task>` | Plan first: what, order, pass criteria in 10 lines, then wait for a yes |
 | `/ws-brief <task>` | Write a short brief with pass criteria only |
 | `/ws-judge <work>` | Final verdict against the pass criteria, not by the author |
-| `/ws-audit` | Put every linked session on the right model, fix unclear names |
+| `/ws-audit` | Put every linked session on the right model and effort, fix unclear names |
+| `/ws-model [key=value…]` | Show or change model and effort per job (`code=light`, `effort.test=low`, `shift=-1`) |
 | `/ws-lighten` | Check the hub: context size, 5-hour usage, spend by model, sessions to archive |
 | `/ws-handoff` | Write a short handoff note for a new session |
 | `/ws-split [file]` | List long code files, or split one by role (plan first, then build + test) |

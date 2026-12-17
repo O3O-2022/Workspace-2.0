@@ -6,8 +6,12 @@ Usage:
   python route.py --table "task one" "task two"    # Markdown table
   python route.py --fails 2 "task"                 # failed twice on the same problem: one tier up
   python route.py --idle "task"                    # idle session: one tier lower
+  python route.py --show                           # current settings: job -> tier, model, effort
+  python route.py --set code=light --set effort.test=low --set shift=-1   # change models.json
 
-Jobs: plan, judge, hard-code, code, test, routine, repeat. models.json maps job -> tier -> model id.
+Jobs: plan, judge, hard-code, code, test, routine, repeat. models.json maps job -> tier -> model id,
+job -> effort (low, medium, high, xhigh, max; left out = not set), and "shift" moves every job down (-1, -2…)
+or up (+1, never past deep).
 Deterministic keyword matching (English + Korean). No network, no dependencies.
 When the text is ambiguous the result has an "unsure" line: the caller decides by the table in SKILL.md.
 """
@@ -18,6 +22,9 @@ import re
 import sys
 
 TIERS = ["light", "standard", "deep", "frontier"]
+EFFORTS = ["low", "medium", "high", "xhigh", "max"]
+SHIFT_RANGE = (-3, 1)
+CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models.json")
 
 DEFAULT_JOBS = {
     "plan": "deep",          # planning, root cause, writing the brief
@@ -84,24 +91,105 @@ FILLER = re.compile(r"^(please|can you|could you|i want you to|let's|go ahead an
 HANGUL = re.compile(r"[가-힣]")
 
 
-def load_config():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models.json")
+def read_config():
     try:
-        with open(path, encoding="utf-8-sig") as f:
+        with open(CONFIG, encoding="utf-8-sig") as f:
             data = json.load(f)
     except FileNotFoundError:
         data = {}
     except ValueError as e:
         sys.exit(f"models.json is not valid JSON: {e}")
-    if not isinstance(data, dict) or not isinstance(data.get("jobs", {}), dict):
+    if not isinstance(data, dict):
         sys.exit('models.json: expected {"light": "<model id>", ..., "jobs": {"code": "standard", ...}}')
-    models = {t: data.get(t, t) for t in TIERS}
-    jobs = dict(DEFAULT_JOBS)
+    return data
+
+
+def check_config(data):
+    """Return an error message for a bad models.json, or None."""
+    for key in ("jobs", "effort"):
+        if not isinstance(data.get(key, {}), dict):
+            return f'models.json: "{key}" must be an object like {{"code": "..."}}'
+    for t in TIERS:
+        if t in data and (not isinstance(data[t], str) or not data[t].strip()):
+            return f'models.json: "{t}" must be a model id from your app\'s model picker'
     for job, tier in data.get("jobs", {}).items():
         if job not in DEFAULT_JOBS or tier not in TIERS:
-            sys.exit(f'models.json: "{job}": "{tier}" - job must be one of {list(DEFAULT_JOBS)}, tier one of {TIERS}')
-        jobs[job] = tier
-    return models, jobs
+            return f'models.json: jobs "{job}": "{tier}" - job must be one of {list(DEFAULT_JOBS)}, tier one of {TIERS}'
+    for job, effort in data.get("effort", {}).items():
+        if job not in DEFAULT_JOBS or effort not in EFFORTS:
+            return f'models.json: effort "{job}": "{effort}" - job must be one of {list(DEFAULT_JOBS)}, effort one of {EFFORTS}'
+    shift = data.get("shift", 0)
+    if isinstance(shift, bool) or not isinstance(shift, int) or not SHIFT_RANGE[0] <= shift <= SHIFT_RANGE[1]:
+        return f'models.json: "shift" must be a whole number from {SHIFT_RANGE[0]} to +{SHIFT_RANGE[1]}'
+    return None
+
+
+def load_config():
+    """Return (models, jobs, efforts, shift). Anything left out of models.json uses the built-in default."""
+    data = read_config()
+    error = check_config(data)
+    if error:
+        sys.exit(error)
+    models = {t: data.get(t, t) for t in TIERS}
+    jobs = dict(DEFAULT_JOBS, **data.get("jobs", {}))
+    return models, jobs, dict(data.get("effort", {})), data.get("shift", 0)
+
+
+def set_config(pairs):
+    """Apply "key=value" changes to models.json. Every pair is checked first; nothing is written on an error."""
+    data = read_config()
+    for pair in pairs:
+        key, sep, value = (x.strip() for x in pair.partition("="))
+        if not sep or not key:
+            sys.exit(f'--set "{pair}": expected key=value, e.g. code=light, effort.code=low, shift=-1, deep=<model id>')
+        if key in TIERS:
+            data[key] = value
+        elif key in DEFAULT_JOBS:
+            data.setdefault("jobs", {})[key] = value
+        elif key.startswith("effort."):
+            job = key[len("effort."):]
+            efforts = data.setdefault("effort", {})
+            if value.lower() in ("", "none", "off"):
+                efforts.pop(job, None)
+            else:
+                efforts[job] = value
+        elif key == "shift":
+            try:
+                data["shift"] = int(value)
+            except ValueError:
+                sys.exit(f'--set "{pair}": shift must be a whole number, e.g. -1')
+        else:
+            sys.exit(f'--set "{pair}": unknown key. Use a tier ({", ".join(TIERS)}), a job '
+                     f'({", ".join(DEFAULT_JOBS)}), effort.<job> or shift')
+        error = check_config(data)
+        if error:
+            sys.exit(f'--set "{pair}": {error}')
+    if data.get("effort") == {}:
+        del data["effort"]
+    with open(CONFIG, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def show_config():
+    models, jobs, efforts, shift = load_config()
+    print("| Job | Tier | Model | Effort |")
+    print("| --- | --- | --- | --- |")
+    for job in DEFAULT_JOBS:
+        tier = shifted(jobs[job], shift)
+        print(f"| {job} | {tier} | `{models[tier]}` | {efforts.get(job, '-')} |")
+    if shift:
+        print(f"\nshift {shift:+d}: every job moved {abs(shift)} tier(s) {'down' if shift < 0 else 'up'} (light at the bottom, never up past deep)")
+
+
+def shifted(tier, shift):
+    """Move a tier by shift. Going down stops at light. Going up stops at deep: frontier stays opt-in."""
+    level, deep = TIERS.index(tier), TIERS.index("deep")
+    if shift < 0:
+        return TIERS[max(0, level + shift)]
+    if level >= deep:
+        return tier
+    return TIERS[min(deep, level + shift)]
 
 
 def find(word, text):
@@ -146,11 +234,13 @@ def pick_job(text):
     return job, word, None
 
 
-def pick_tier(text, jobs, idle=False, fails=0):
+def pick_tier(text, jobs, idle=False, fails=0, shift=0):
     job, reason, doubt = pick_job(text)
     if hits(FAILED, text.lower()):
         fails = max(fails, 2)
-    level = TIERS.index(jobs[job])
+    level = TIERS.index(shifted(jobs[job], shift))
+    if shift:
+        reason += f"; shift {shift:+d}"
     if fails >= 2:
         level = min(len(TIERS) - 1, level + fails // 2)
         reason += f"; failed {fails}x, up to {TIERS[level]}"
@@ -176,9 +266,11 @@ def make_name(text, limit=45):
 
 
 def route(text, idle=False, fails=0):
-    models, jobs = load_config()
-    job, tier, reason, doubt = pick_tier(text, jobs, idle, fails)
+    models, jobs, efforts, shift = load_config()
+    job, tier, reason, doubt = pick_tier(text, jobs, idle, fails, shift)
     out = {"job": job, "tier": tier, "model": models[tier], "name": make_name(text), "reason": reason}
+    if job in efforts:
+        out["effort"] = efforts[job]
     if doubt:
         out["unsure"] = f"{doubt}; decide by the table in SKILL.md"
     if job in ("code", "hard-code"):
@@ -188,21 +280,31 @@ def route(text, idle=False, fails=0):
 
 def main(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("tasks", nargs="+", metavar="task")
+    p.add_argument("tasks", nargs="*", metavar="task")
     p.add_argument("--table", action="store_true", help="print a Markdown table")
     p.add_argument("--idle", action="store_true", help="the session is idle: one tier lower")
     p.add_argument("--fails", type=int, default=0, metavar="N", help="times it already failed on the same problem")
+    p.add_argument("--show", action="store_true", help="print the current job -> tier, model, effort table")
+    p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                   help="change models.json: code=light, effort.code=low, effort.code=none, shift=-1, deep=<model id>")
     a = p.parse_args(argv)
+    if a.set:
+        set_config(a.set)
+    if a.set or a.show:
+        show_config()
+        return 0
+    if not a.tasks:
+        p.error("give a task, or use --show / --set")
     results = [route(t, a.idle, a.fails) for t in a.tasks]
     if a.table:
-        print("| Session name | Job | Tier | Model | Why |")
-        print("| --- | --- | --- | --- | --- |")
+        print("| Session name | Job | Tier | Model | Effort | Why |")
+        print("| --- | --- | --- | --- | --- | --- |")
         for r in results:
             r = {k: v.replace("|", "\\|") for k, v in r.items()}
             if "unsure" in r:
                 r["job"] += " ?"
                 r["reason"] += " - unsure: " + r["unsure"].split(";")[0]
-            print(f"| {r['name']} | {r['job']} | {r['tier']} | `{r['model']}` | {r['reason']} |")
+            print(f"| {r['name']} | {r['job']} | {r['tier']} | `{r['model']}` | {r.get('effort', '-')} | {r['reason']} |")
     else:
         print(json.dumps(results[0] if len(results) == 1 else results, ensure_ascii=False, indent=2))
     return 0

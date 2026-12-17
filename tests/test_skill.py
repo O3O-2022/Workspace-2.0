@@ -92,6 +92,52 @@ class Route(unittest.TestCase):
             self.assertLessEqual(len(route.make_name(task * 3)), 45)
 
 
+    def test_effort_and_shift_come_from_models_json(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(route, "CONFIG", os.path.join(d, "models.json")):
+            self.assertNotIn("effort", route.route("Fix the date format"))  # old models.json: no effort
+            route.set_config(["effort.code=low", "shift=-1"])
+            r = route.route("Fix the date format")
+            self.assertEqual((r["tier"], r["effort"]), ("light", "low"))
+            self.assertEqual(route.route("Collect logs")["tier"], "light")       # stops at light
+            self.assertEqual(route.route("Plan the migration")["tier"], "standard")
+            route.set_config(["shift=1"])
+            self.assertEqual(route.route("Collect logs")["tier"], "standard")
+            self.assertEqual(route.route("Plan the migration")["tier"], "deep")  # never up to frontier
+            self.assertEqual(route.route("Fix the date format", fails=2)["tier"], "frontier")  # failures still can
+
+    def test_set_changes_only_what_it_names(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(route, "CONFIG", os.path.join(d, "models.json")):
+            with open(route.CONFIG, "w", encoding="utf-8-sig") as f:  # a BOM, as Windows tools write
+                json.dump({"deep": "my-opus", "split_lines": 2000, "prices": {"x": [1, 2, 3]}}, f)
+            route.set_config(["code=light", "light=claude-haiku-4-5", "effort.test=high"])
+            with open(route.CONFIG, encoding="utf-8") as f:
+                data = json.load(f)  # written back without a BOM
+            self.assertEqual(data["deep"], "my-opus")
+            self.assertEqual(data["split_lines"], 2000)
+            self.assertEqual(data["prices"], {"x": [1, 2, 3]})
+            self.assertEqual(data["jobs"], {"code": "light"})
+            r = route.route("Fix the date format")
+            self.assertEqual(r["model"], "claude-haiku-4-5")
+            route.set_config(["effort.test=none"])
+            self.assertNotIn("effort", route.read_config())
+
+    def test_bad_set_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(route, "CONFIG", os.path.join(d, "models.json")):
+            route.set_config(["code=light"])
+            before = route.read_config()
+            for bad in (["effort.code=extreme"], ["code=tiny"], ["shift=-9"], ["shift=two"], ["colour=red"],
+                        ["nokey"], ["deep="], ["code=deep", "effort.nope=low"]):
+                with self.assertRaises(SystemExit, msg=bad):
+                    route.set_config(bad)
+                self.assertEqual(route.read_config(), before, bad)
+
+    def test_show_and_set_from_the_command_line(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(route, "CONFIG", os.path.join(d, "models.json")):
+            out = io.StringIO()
+            with mock.patch("sys.stdout", out):
+                route.main(["--set", "effort.repeat=low", "--show"])
+            self.assertIn("| repeat | light | `light` | low |", out.getvalue())
+
     def test_says_when_it_is_unsure(self):
         for task in ("Look into the thing", "Trailer review and upload", "메뉴 화면 좀", "최종 영상 검토하고 업로드해 줘", "Make a status page"):
             self.assertIn("unsure", route.route(task), task)
@@ -124,6 +170,14 @@ class Guard(unittest.TestCase):
         self.assertIn('"haiku"', why["permissionDecisionReason"])
         why = self.ask("mcp__ccd_session__start_session", title="Fix the date format", prompt="x")["hookSpecificOutput"]
         self.assertIn('"claude-sonnet-5-5"', why["permissionDecisionReason"])
+
+    def test_answer_names_the_effort_when_one_is_set(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(route, "CONFIG", os.path.join(d, "models.json")):
+            route.set_config(["effort.repeat=low", "effort.code=medium"])
+            why = self.ask("Agent", description="Collect the build logs", prompt="x")["hookSpecificOutput"]
+            self.assertIn('and effort "low"', why["permissionDecisionReason"])
+            why = self.ask("mcp__ccd_session__start_session", title="Fix the date format", prompt="x")["hookSpecificOutput"]
+            self.assertIn('set effort "medium" with set_session_effort', why["permissionDecisionReason"])
 
     def test_on_and_off_keep_the_other_settings(self):
         mine = {"theme": "dark", "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "mine"}]}]}}

@@ -1,5 +1,5 @@
 {
-  "_comment": "Tier -> model id from your app's model picker. jobs: job -> tier. Anything you leave out uses the built-in default.",
+  "_comment": "Tier -> model id from your app's model picker. jobs: job -> tier. effort: job -> low/medium/high/xhigh/max (left out = not set). shift: move every job down (-1, -2) or up (+1, never past deep). Anything you leave out uses the built-in default. Change with: route.py --set code=light",
   "light": "claude-haiku-5-5",
   "standard": "claude-sonnet-5-5",
   "deep": "claude-opus-5-5",
@@ -13,5 +13,15 @@
     "routine": "standard",
     "repeat": "light"
   },
+  "effort": {
+    "plan": "high",
+    "judge": "high",
+    "hard-code": "xhigh",
+    "code": "medium",
+    "test": "medium",
+    "routine": "low",
+    "repeat": "low"
+  },
+  "shift": 0,
   "split_lines": 3000
 }

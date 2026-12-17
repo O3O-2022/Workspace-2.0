@@ -43,10 +43,14 @@ def check(event):
     if tool in ("Agent", "Task"):  # the Agent tool takes family names, not full ids
         model = next((f for f in ("haiku", "sonnet", "opus", "fable") if f in model), model)
     why = f"unsure: {r['unsure']}" if "unsure" in r else f"job: {r['job']}"
+    effort = ""
+    if "effort" in r:
+        effort = (f' and effort "{r["effort"]}"' if tool in ("Agent", "Task")
+                  else f', then set effort "{r["effort"]}" with set_session_effort')
     return {"hookSpecificOutput": {
         "hookEventName": "PreToolUse", "permissionDecision": "deny",
         "permissionDecisionReason": f'Workspace 2.0: no model was chosen, so this would run on the parent\'s model. '
-                                    f'Send the same call again with model "{model}" ({why}), or another one that fits better.'}}
+                                    f'Send the same call again with model "{model}"{effort} ({why}), or another one that fits better.'}}
 
 
 def settings_path():

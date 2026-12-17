@@ -44,15 +44,24 @@ Rules:
 - **Escalate on failure, not on fear.** Failed twice on the same problem → one tier up (`route.py --fails 2 "<task>"`). Coding goes from Sonnet to Opus this way.
 - **`frontier` is opt-in.** Only for something that failed twice on `deep`, one session at a time, and tell the user first.
 - **Idle sessions go down a tier**, but only after a long pause (see section 2).
-- Sub-agents (Agent tool): pass `model` explicitly. Without it they run on the parent's model.
+- Sub-agents (Agent tool): pass `model` explicitly, and `effort` when the router gives one. Without them they run on the parent's.
 
 **These are rules, so they can be forgotten.** `python scripts/guard.py --on` adds a hook that refuses a sub-agent or sub-session started without a model and answers with the suggested one. It edits the user's `settings.json` (with a backup), so run it only when they ask; `--off` removes it.
 
-**Other models or another split:** edit `scripts/models.json`. The tier lines hold the model ids from your app's model picker; `jobs` says which tier does which job. `route.py` reads both.
+**Other models, lower models, effort:** all in `scripts/models.json`, which `route.py` reads:
+
+| Key | Means | Example |
+| --- | --- | --- |
+| `light` … `frontier` | the model id each tier uses (from the app's model picker) | `"light": "claude-haiku-5-5"` |
+| `jobs` | which tier does which job | `"code": "light"` puts coding on the light model |
+| `effort` | thinking effort per job: `low` `medium` `high` `xhigh` `max`; left out = not set | `"test": "low"` |
+| `shift` | moves every job down (`-1`, `-2`…) or up (`+1`); down stops at light, up never passes deep | `-1`: Opus jobs → Sonnet, Sonnet jobs → Haiku |
+
+Change it with `/ws-model` or `route.py --set code=light --set effort.test=low --set shift=-1`; `route.py --show` prints the result. Every value is checked; a bad one changes nothing. Lower models and lower effort cost less but miss more: keep `plan`, `judge` and `hard-code` at `deep` and `high` unless the user asks otherwise.
 
 ## 2. Switch the model at the start, not in the middle
 
-If `start_session` takes a `model`, pass it. If not, call `set_session_model` right after it returns.
+If `start_session` takes a `model`, pass it. If not, call `set_session_model` right after it returns. Set the router's `effort` the same way (`set_session_effort`); skip it when the router gives none.
 
 **Do not switch a session that is mid-work.** The prompt cache belongs to one model, so after a switch the whole conversation is read again at full price. Good moments: right after the start, or after a long pause when the cache has expired anyway.
 
@@ -142,7 +151,7 @@ For every session, install `output-styles/workspace-terse.md` as the output styl
 
 ## Slash commands
 
-`/ws` list · `/ws-spawn` sections 1–4 in one go · `/ws-route` section 1, table only · `/ws-brief` section 4 · `/ws-judge` verdict against the pass criteria · `/ws-audit` section 6 · `/ws-lighten` section 5 · `/ws-handoff` handoff note · `/ws-split` section 7 · `/ws-terse` section 8 · `/ws-plan` section 9
+`/ws` list · `/ws-spawn` sections 1–4 in one go · `/ws-route` section 1, table only · `/ws-brief` section 4 · `/ws-judge` verdict against the pass criteria · `/ws-audit` section 6 · `/ws-model` models and effort (section 1) · `/ws-lighten` section 5 · `/ws-handoff` handoff note · `/ws-split` section 7 · `/ws-terse` section 8 · `/ws-plan` section 9
 
 ## What this skill does not do
 

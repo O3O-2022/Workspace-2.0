@@ -44,7 +44,18 @@
 - **원인을 모르면 계획부터.** Opus가 원인을 찾고, 고치는 일은 Sonnet에 넘긴다.
 - **모델은 시작할 때 바꾼다.** 프롬프트 캐시는 모델마다 따로라서, 일하는 중에 바꾸면 대화 전체를 제값에 다시 읽는다.
 
-다른 모델을 쓰거나 다르게 나누고 싶으면 [`models.json`](skill/workspace-2/scripts/models.json)만 고치면 된다.
+### 더 싼 모델, 노력 수준 정하기
+
+[`models.json`](skill/workspace-2/scripts/models.json) 하나에 다 들어 있고, `/ws-model`로 바꾸면 된다.
+
+| 바꾸는 것 | 예 | 뜻 |
+| --- | --- | --- |
+| 일마다 모델 단계 | `/ws-model code=light` | 코딩을 Haiku에 맡긴다 |
+| 일마다 노력 수준 | `/ws-model effort.test=low` | 시험은 `low`로 생각한다 (`low` `medium` `high` `xhigh` `max`, 빼려면 `none`) |
+| 한꺼번에 내리기 | `/ws-model shift=-1` | Opus 일은 Sonnet, Sonnet 일은 Haiku로. Haiku 밑으로는 안 내려간다. `+1`로 올려도 Fable까지는 안 간다 |
+| 단계에 쓸 모델 | `/ws-model light=claude-haiku-4-5` | 모델 선택 창에 있는 다른 모델(옛 모델 포함) |
+
+기본 노력 수준은 계획·판정 `high`, 어려운 코딩 `xhigh`, 코딩·시험 `medium`, 단순 일 `low`. 인자 없이 `/ws-model`을 치면 지금 설정이 표로 나온다. 틀린 값은 아무것도 바꾸지 않고 거절한다. 모델과 노력을 낮추면 싸지지만 놓치는 것도 늘어난다. 계획·판정은 낮추지 않는 편이 좋다.
 
 ## 맡기고, 재고, 판정하기
 
@@ -110,7 +121,8 @@ powershell -ExecutionPolicy Bypass -File Workspace-2.0\install.ps1
 | `/ws-plan <일>` | 기획 먼저: 만들 것 · 순서 · 통과 기준을 10줄 안으로 보여 주고 허락을 기다림 |
 | `/ws-brief <일>` | 통과 기준이 든 브리프만 쓰기 |
 | `/ws-judge <결과물>` | 만든 쪽이 아닌 세션이 기준대로 판정 |
-| `/ws-audit` | 연결된 세션의 모델과 흐린 이름을 한 번에 정리 |
+| `/ws-audit` | 연결된 세션의 모델·노력과 흐린 이름을 한 번에 정리 |
+| `/ws-model [키=값…]` | 일마다 모델·노력 보기와 바꾸기 (`code=light`, `effort.test=low`, `shift=-1`) |
 | `/ws-lighten` | 총괄 점검: 컨텍스트 크기, 5시간 한도, 모델별 사용량, 보관할 세션 |
 | `/ws-handoff` | 새 세션에 넘길 인계 메모 |
 | `/ws-split [파일]` | 긴 파일 찾기, 역할별로 나누기 |
@@ -188,14 +200,15 @@ python -m unittest discover tests
 **Workspace 2.0** is a Claude Code skill that keeps sub-sessions and sub-agents cheap. New sessions inherit the parent's model, so a hub on the top model runs even uploads and log collecting on it. This skill picks the model by job, names the session `[Category] verb + object`, and writes a short brief.
 
 - **Model split:** planning, root causes, briefs, final verdicts and code review on Opus 5.5; coding and testing on Sonnet 5.5; simple repetition on Haiku 5.5. Coding moves up to Opus when a bug mixes two or more of multiplayer replication, physics and AI decisions, or after two failures on the same problem.
+- **Lower models and effort:** `/ws-model` shows or changes `models.json`: `code=light` puts a job on another tier, `effort.test=low` sets its effort (`low` … `max`, `none` to unset), `shift=-1` moves every job one tier down (never below Haiku; `+1` never reaches Fable), `light=claude-haiku-4-5` swaps the model a tier uses. Defaults: plan/judge `high`, hard-code `xhigh`, code/test `medium`, routine/repeat `low`. Bad values change nothing.
 - **Criteria first, separate judge:** the planner writes checkable pass criteria into the brief, and whoever wrote the code does not give the final verdict (`/ws-judge`). Small tested changes are judged by the hub from the diff alone; a separate judge is kept for big, visual or risky ones.
 - **Long files:** over 3,000 lines, split by role. Plan first, behaviour unchanged, build and the same test right after, files joined only by declarations and calls, no shared file-level globals. `longfiles.py` finds them.
 - **Guard (off by default):** `guard.py --on` adds a hook that refuses a sub-agent or sub-session started without a model and answers with the suggested one. Agent types you wrote yourself are left alone. `--off` removes it. In Windows PowerShell write `$HOME` instead of `~`.
 - **Usage:** `usage.py --days 7` reads Claude Code's local transcripts and shows tokens and list-price cost per model, next to the same tokens on Opus. Nothing leaves your computer.
-- **Commands:** `/ws`, `/ws-spawn`, `/ws-route`, `/ws-brief`, `/ws-plan`, `/ws-judge`, `/ws-audit`, `/ws-lighten`, `/ws-handoff`, `/ws-split`, `/ws-terse`. `/ws-name` and `/ws-idle` are now part of `/ws-audit`.
+- **Commands:** `/ws`, `/ws-spawn`, `/ws-route`, `/ws-brief`, `/ws-plan`, `/ws-judge`, `/ws-audit`, `/ws-model`, `/ws-lighten`, `/ws-handoff`, `/ws-split`, `/ws-terse`. `/ws-name` and `/ws-idle` are now part of `/ws-audit`.
 - **Workspace Terse** output style: short, exact replies that never drop numbers, paths or negations. It saves output tokens only, so expect a small saving.
 
-Install: `git clone https://github.com/O3O-2022/Workspace-2.0.git`, then `sh Workspace-2.0/install.sh` (or `install.ps1` on Windows). Your existing `models.json` is kept. Change model ids, the job split and the line limit there. `route.py` has no dependencies, understands English and Korean, and matches keywords, so it can be wrong; ambiguous text is marked `unsure`.
+Install: `git clone https://github.com/O3O-2022/Workspace-2.0.git`, then `sh Workspace-2.0/install.sh` (or `install.ps1` on Windows). Your existing `models.json` is kept. Change model ids, the job split, effort and the line limit there. `route.py` has no dependencies, understands English and Korean, and matches keywords, so it can be wrong; ambiguous text is marked `unsure`.
 
 Names and line counts in the pictures are examples. Savings depend on your work: measure before and after with `usage.py`.
 

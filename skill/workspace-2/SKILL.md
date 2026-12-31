@@ -41,7 +41,9 @@ Rules:
 
   If the hub wrote the change itself, it is the author: use the sub-agent.
 - **Cause unknown → plan first.** Find the cause on `deep`, then hand the fix to `standard`.
-- **Escalate on failure, not on fear.** Failed twice on the same problem → one tier up (`route.py --fails 2 "<task>"`). Coding goes from Sonnet to Opus this way.
+- **Effort stays at `medium` or `low`.** Higher effort barely changes coding results, so thinking jobs (plan, judge, hard-code, code) run on `medium`, the rest on `low`.
+- **Escalate on failure, not on fear.** Failed once on the same problem → effort one step up, same model (`route.py --fails 1`). Failed twice → one tier up and effort `high` (`--fails 2`); coding goes from Sonnet to Opus this way. On its own the router never goes past `high`.
+- **`xhigh` and `max` only when the user asks.** Pass `--effort max` (or set it with `/ws-model`); the user's value is used as given, failures or not.
 - **`frontier` is opt-in.** Only for something that failed twice on `deep`, one session at a time, and tell the user first.
 - **Idle sessions go down a tier**, but only after a long pause (see section 2).
 - Sub-agents (Agent tool): pass `model` explicitly, and `effort` when the router gives one. Without them they run on the parent's.
@@ -54,14 +56,16 @@ Rules:
 | --- | --- | --- |
 | `light` … `frontier` | the model id each tier uses (from the app's model picker) | `"light": "claude-haiku-5-5"` |
 | `jobs` | which tier does which job | `"code": "light"` puts coding on the light model |
-| `effort` | thinking effort per job: `low` `medium` `high` `xhigh` `max`; left out = not set | `"test": "low"` |
+| `effort` | thinking effort per job: `low` `medium` `high` `xhigh` `max`; left out = not set. Failures raise it (see the rules above) | `"test": "low"` |
 | `shift` | moves every job down (`-1`, `-2`…) or up (`+1`); down stops at light, up never passes deep | `-1`: Opus jobs → Sonnet, Sonnet jobs → Haiku |
 
-Change it with `/ws-model` or `route.py --set code=light --set effort.test=low --set shift=-1`; `route.py --show` prints the result. Every value is checked; a bad one changes nothing. Lower models and lower effort cost less but miss more: keep `plan`, `judge` and `hard-code` at `deep` and `high` unless the user asks otherwise.
+Change it with `/ws-model` or `route.py --set code=light --set effort.test=low --set shift=-1`; `route.py --show` prints the result. Every value is checked; a bad one changes nothing. Lower models and lower effort cost less but miss more: keep `plan`, `judge` and `hard-code` on `deep` with at least `medium` unless the user asks otherwise.
 
 ## 2. Switch the model at the start, not in the middle
 
-If `start_session` takes a `model`, pass it. If not, call `set_session_model` right after it returns. Set the router's `effort` the same way (`set_session_effort`); skip it when the router gives none.
+If `start_session` takes a `model`, pass it. If not, call `set_session_model` right after it returns. Pass the router's `effort` to `start_session` too (it takes `effort`); otherwise call `set_session_effort` right after. Skip it when the router gives none.
+
+**Limit:** a new session can only use the hub's model family or a cheaper one, and effort at or below the hub's. A hub on Sonnet cannot start an Opus planner, and a hub on `medium` cannot start a `high` session. When the pick is above the hub, start it anyway and tell the user in one line to raise that session's model or effort in the app.
 
 **Do not switch a session that is mid-work.** The prompt cache belongs to one model, so after a switch the whole conversation is read again at full price. Good moments: right after the start, or after a long pause when the cache has expired anyway.
 

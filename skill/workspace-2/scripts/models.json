@@ -1,5 +1,5 @@
 {
-  "_comment": "Tier -> model id from your app's model picker. jobs: job -> tier. effort: job -> low/medium/high/xhigh/max (left out = not set). shift: move every job down (-1, -2) or up (+1, never past deep). Anything you leave out uses the built-in default. Change with: route.py --set code=light",
+  "_comment": "Tier -> model id from your app's model picker. jobs: job -> tier. effort: job -> low/medium/high/xhigh/max (left out = not set; one failure raises it a step, two failures to high; xhigh/max only when the user asks). shift: move every job down (-1, -2) or up (+1, never past deep). Anything you leave out uses the built-in default. Change with: route.py --set code=light",
   "light": "claude-haiku-5-5",
   "standard": "claude-sonnet-5-5",
   "deep": "claude-opus-5-5",
@@ -14,11 +14,11 @@
     "repeat": "light"
   },
   "effort": {
-    "plan": "high",
-    "judge": "high",
-    "hard-code": "xhigh",
+    "plan": "medium",
+    "judge": "medium",
+    "hard-code": "medium",
     "code": "medium",
-    "test": "medium",
+    "test": "low",
     "routine": "low",
     "repeat": "low"
   },

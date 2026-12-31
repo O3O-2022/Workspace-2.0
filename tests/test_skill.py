@@ -105,6 +105,28 @@ class Route(unittest.TestCase):
             self.assertEqual(route.route("Plan the migration")["tier"], "deep")  # never up to frontier
             self.assertEqual(route.route("Fix the date format", fails=2)["tier"], "frontier")  # failures still can
 
+    def test_failures_raise_effort_but_only_to_high(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(route, "CONFIG", os.path.join(d, "models.json")):
+            route.set_config(["effort.test=low", "effort.code=medium"])
+            task = "Write and run tests for the parser"
+            self.assertEqual(route.route(task)["effort"], "low")
+            once = route.route(task, fails=1)
+            self.assertEqual((once["tier"], once["effort"]), ("standard", "medium"))  # model stays
+            twice = route.route(task, fails=2)
+            self.assertEqual((twice["tier"], twice["effort"]), ("deep", "high"))
+            self.assertEqual(route.route(task, fails=6)["effort"], "high")           # never past high on its own
+            self.assertEqual(route.route("Fix the date format, it failed twice")["effort"], "high")
+            self.assertNotIn("effort", route.route("Collect logs"))                  # none set, no failure: none
+
+    def test_the_users_effort_wins(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(route, "CONFIG", os.path.join(d, "models.json")):
+            self.assertEqual(route.route("Fix the date format", effort="max")["effort"], "max")
+            self.assertEqual(route.route("Fix the date format", fails=2, effort="low")["effort"], "low")
+            route.set_config(["effort.code=xhigh"])                                  # set on purpose: kept
+            self.assertEqual(route.route("Fix the date format", fails=1)["effort"], "xhigh")
+            with self.assertRaises(SystemExit):
+                route.route("Fix the date format", effort="huge")
+
     def test_set_changes_only_what_it_names(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(route, "CONFIG", os.path.join(d, "models.json")):
             with open(route.CONFIG, "w", encoding="utf-8-sig") as f:  # a BOM, as Windows tools write

@@ -4,7 +4,9 @@
 Usage:
   python route.py "task description"               # JSON
   python route.py --table "task one" "task two"    # Markdown table
-  python route.py --fails 2 "task"                 # failed twice on the same problem: one tier up
+  python route.py --fails 1 "task"                 # failed once: effort one step up (never past high)
+  python route.py --fails 2 "task"                 # failed twice: one tier up and effort high
+  python route.py --effort max "task"              # the user asked for this effort: used as given
   python route.py --idle "task"                    # idle session: one tier lower
   python route.py --show                           # current settings: job -> tier, model, effort
   python route.py --set code=light --set effort.test=low --set shift=-1   # change models.json
@@ -23,6 +25,7 @@ import sys
 
 TIERS = ["light", "standard", "deep", "frontier"]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
+AUTO_EFFORT_CAP = "high"  # failures raise effort up to here; xhigh and max only when the user asks
 SHIFT_RANGE = (-3, 1)
 CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models.json")
 
@@ -265,12 +268,33 @@ def make_name(text, limit=45):
     return f"{category} {body}"
 
 
-def route(text, idle=False, fails=0):
+def pick_effort(base, fails=0, asked=None):
+    """Return (effort or None, note). Failures raise it, never past AUTO_EFFORT_CAP; a value the user asked for wins."""
+    if asked:
+        return asked, f"effort {asked}, asked by the user"
+    if not fails:
+        return base, ""
+    cap = EFFORTS.index(AUTO_EFFORT_CAP)
+    level = EFFORTS.index(base or "medium")
+    if level >= cap:  # already high, or set higher on purpose: leave it
+        return EFFORTS[level], ""
+    new = EFFORTS[min(cap, level + 1) if fails == 1 else cap]
+    return new, f"effort up to {new}"
+
+
+def route(text, idle=False, fails=0, effort=None):
+    if effort is not None and effort not in EFFORTS:
+        sys.exit(f"--effort {effort}: use one of {EFFORTS}")
+    if hits(FAILED, text.lower()):
+        fails = max(fails, 2)
     models, jobs, efforts, shift = load_config()
     job, tier, reason, doubt = pick_tier(text, jobs, idle, fails, shift)
     out = {"job": job, "tier": tier, "model": models[tier], "name": make_name(text), "reason": reason}
-    if job in efforts:
-        out["effort"] = efforts[job]
+    chosen, note = pick_effort(efforts.get(job), fails, effort)
+    if chosen:
+        out["effort"] = chosen
+    if note:
+        out["reason"] += "; " + note
     if doubt:
         out["unsure"] = f"{doubt}; decide by the table in SKILL.md"
     if job in ("code", "hard-code"):
@@ -284,6 +308,7 @@ def main(argv):
     p.add_argument("--table", action="store_true", help="print a Markdown table")
     p.add_argument("--idle", action="store_true", help="the session is idle: one tier lower")
     p.add_argument("--fails", type=int, default=0, metavar="N", help="times it already failed on the same problem")
+    p.add_argument("--effort", choices=EFFORTS, help="effort the user asked for; used as given, even xhigh or max")
     p.add_argument("--show", action="store_true", help="print the current job -> tier, model, effort table")
     p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                    help="change models.json: code=light, effort.code=low, effort.code=none, shift=-1, deep=<model id>")
@@ -295,7 +320,7 @@ def main(argv):
         return 0
     if not a.tasks:
         p.error("give a task, or use --show / --set")
-    results = [route(t, a.idle, a.fails) for t in a.tasks]
+    results = [route(t, a.idle, a.fails, a.effort) for t in a.tasks]
     if a.table:
         print("| Session name | Job | Tier | Model | Effort | Why |")
         print("| --- | --- | --- | --- | --- | --- |")

@@ -55,7 +55,7 @@
 | 한꺼번에 내리기 | `/ws-model shift=-1` | Opus 일은 Sonnet, Sonnet 일은 Haiku로. Haiku 밑으로는 안 내려간다. `+1`로 올려도 Fable까지는 안 간다 |
 | 단계에 쓸 모델 | `/ws-model light=claude-haiku-4-5` | 모델 선택 창에 있는 다른 모델(옛 모델 포함) |
 
-기본 노력 수준은 계획·판정 `high`, 어려운 코딩 `xhigh`, 코딩·시험 `medium`, 단순 일 `low`. 인자 없이 `/ws-model`을 치면 지금 설정이 표로 나온다. 틀린 값은 아무것도 바꾸지 않고 거절한다. 모델과 노력을 낮추면 싸지지만 놓치는 것도 늘어난다. 계획·판정은 낮추지 않는 편이 좋다.
+노력은 평소 `medium`(계획·판정·코딩)이나 `low`(시험·번역·단순 일)로 둔다. 노력을 올려도 코딩 결과는 별로 달라지지 않아서다. 한 번 실패하면 모델은 그대로 두고 노력만 한 단계 올리고, 두 번 실패하면 모델을 한 단계 올리고 노력은 `high`로 한다. 저절로는 `high`까지만 오르고, `xhigh`·`max`는 직접 시킬 때만 쓴다. 인자 없이 `/ws-model`을 치면 지금 설정이 표로 나온다. 틀린 값은 아무것도 바꾸지 않고 거절한다. 모델과 노력을 낮추면 싸지지만 놓치는 것도 늘어난다. 계획·판정은 낮추지 않는 편이 좋다.
 
 ## 맡기고, 재고, 판정하기
 
@@ -200,7 +200,7 @@ python -m unittest discover tests
 **Workspace 2.0** is a Claude Code skill that keeps sub-sessions and sub-agents cheap. New sessions inherit the parent's model, so a hub on the top model runs even uploads and log collecting on it. This skill picks the model by job, names the session `[Category] verb + object`, and writes a short brief.
 
 - **Model split:** planning, root causes, briefs, final verdicts and code review on Opus 5.5; coding and testing on Sonnet 5.5; simple repetition on Haiku 5.5. Coding moves up to Opus when a bug mixes two or more of multiplayer replication, physics and AI decisions, or after two failures on the same problem.
-- **Lower models and effort:** `/ws-model` shows or changes `models.json`: `code=light` puts a job on another tier, `effort.test=low` sets its effort (`low` … `max`, `none` to unset), `shift=-1` moves every job one tier down (never below Haiku; `+1` never reaches Fable), `light=claude-haiku-4-5` swaps the model a tier uses. Defaults: plan/judge `high`, hard-code `xhigh`, code/test `medium`, routine/repeat `low`. Bad values change nothing.
+- **Lower models and effort:** `/ws-model` shows or changes `models.json`: `code=light` puts a job on another tier, `effort.test=low` sets its effort (`low` … `max`, `none` to unset), `shift=-1` moves every job one tier down (never below Haiku; `+1` never reaches Fable), `light=claude-haiku-4-5` swaps the model a tier uses. Effort defaults to `medium` (plan, judge, hard-code, code) or `low` (test, routine, repeat). One failure raises effort a step on the same model; two failures move one tier up with effort `high`. On its own it never goes past `high`; `xhigh` and `max` only when you ask (`--effort max`). Bad values change nothing.
 - **Criteria first, separate judge:** the planner writes checkable pass criteria into the brief, and whoever wrote the code does not give the final verdict (`/ws-judge`). Small tested changes are judged by the hub from the diff alone; a separate judge is kept for big, visual or risky ones.
 - **Long files:** over 3,000 lines, split by role. Plan first, behaviour unchanged, build and the same test right after, files joined only by declarations and calls, no shared file-level globals. `longfiles.py` finds them.
 - **Guard (off by default):** `guard.py --on` adds a hook that refuses a sub-agent or sub-session started without a model and answers with the suggested one. Agent types you wrote yourself are left alone. `--off` removes it. In Windows PowerShell write `$HOME` instead of `~`.
